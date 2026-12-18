@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CGPA Calculator — NU Second Year</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .grade-input {
+      width: 120px;
+      padding: 6px 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media print {
+      header, .controls, .actions { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border-color: #cbd5e1; background: #fff; }
+      th, td { color: #000; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>CGPA Calculator</h1>
+        <p>National University — Honours Second Year</p>
+      </div>
+      <div class="actions">
+        <button id="resetBtn" type="button">Reset Grades</button>
+        <button class="primary" id="printBtn" type="button">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card controls">
+      <div class="field">
+        <label for="deptSelect">Department (Second Year)</label>
+        <select id="deptSelect"></select>
+      </div>
+      <div class="field">
+        <label for="searchInput">Filter Course Code or Title</label>
+        <input id="searchInput" type="text" placeholder="e.g. 8222551 or Functional English" />
+      </div>
+      <div>
+        <span class="badge" id="deptCountBadge">0 Departments Loaded</span>
+      </div>
+    </section>
+
+    <section class="grid-top">
+      <div class="card">
+        <div class="stat-label">Calculated GPA</div>
+        <div class="stat-value" id="gpaValue">0.00</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Credits</div>
+        <div class="stat-value" id="creditsValue">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Marks</div>
+        <div class="stat-value" id="marksValue">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="deptTitle" style="margin:0; font-size:1.1rem;">Courses</h2>
+        <span style="color:var(--muted); font-size:0.85rem;">Grade Point Scale: A+ (4.00) to F (0.00)</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Course Title</th>
+              <th>Marks</th>
+              <th>Credits</th>
+              <th>Grade Point</th>
+            </tr>
+          </thead>
+          <tbody id="courseBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Developed by Farhad</span>
+      <span>•</span>
+      <a href="https://www.facebook.com/share/1H8x1MH2wD/" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </footer>
+  </main>
+
+  <script>
+    const SYLLABI = {
+      'Psychology': [
+        ['8223451', 'Child and Adolescent Psychology', 100, 4],
+        ['8223453', 'Psychological Test and Measurement', 100, 4],
+        ['8223455', 'Social Psychology', 100, 4],
+        ['8223456', 'Practical: Experimentation', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222059 / 8222165', 'Sociology of Bangladesh OR Bangladesh Society and Culture', 100, 4],
+        ['8221959', 'Political Organization and Political System of UK and USA', 100, 4],
+        ['8221759', 'Bangladesh Philosophy', 100, 4],
+        ['8223257', 'Geography of Landforms', 100, 4],
+        ['8223157', 'Chordates, Evolutionary and Applied Zoology', 100, 4],
+        ['8223460', 'Viva Voce (Psychology)', 50, 2]
+      ],
+      'Arabic': [
+        ['8221251', 'Classic Poetry', 100, 4],
+        ['8221253', 'Communicative Arabic-II', 100, 4],
+        ['8221255', 'Arabic Grammar (Nahu)', 100, 4],
+        ['8221257', 'History of Arabic Literature (750-1258) AD', 100, 4],
+        ['8221259', 'Islamic Ideology', 100, 4],
+        ['8221959', 'Political Organization & Political System of UK & USA', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Lab: Applied Information and Communication Technology (Applied ICT)', 25, 1],
+        ['8221262', 'Viva-Voce (Arabic)', 50, 2]
+      ],
+      'Anthropology': [
+        ['8224051', 'Early Anthropological Theory', 100, 4],
+        ['8224053', 'Research Methodology - I', 100, 4],
+        ['8224055', 'Economic Anthropology', 100, 4],
+        ['8224057', 'European Social History and Culture', 100, 4],
+        ['8222059', 'Sociology of Bangladesh', 100, 4],
+        ['8222259', 'Bangladesh Economy', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8224060', 'Viva (Anthropology)', 50, 2]
+      ],
+      'Physics': [
+        ['8222751', 'Electricity and Magnetism', 100, 4],
+        ['8222753', 'Geometrical and Physical Optics', 100, 4],
+        ['8222755', 'Classical Mechanics', 100, 4],
+        ['8222758', 'Physics Practical-II (Electricity and Magnetism, Geometrical and Physical Optics)', 100, 4],
+        ['8223757', 'Calculus-II and Ordinary Differential Equations (Set A)', 100, 4],
+        ['8223758', 'Math Lab (Mathematica) (Set A)', 50, 2],
+        ['8222859', 'General Chemistry-II (Set B)', 100, 4],
+        ['8222861', 'Environmental Chemistry (Set B)', 50, 2],
+        ['8223659', 'Methods of Statistics (Set C)', 100, 4],
+        ['8223660', 'Statistics Practical-II (Set C)', 50, 2],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222760', 'Viva Voce (Physics)', 50, 2]
+      ],
+      'Mathematics': [
+        ['8223751', 'Advanced Calculus', 100, 4],
+        ['8223753', 'Ordinary Differential Equations', 100, 4],
+        ['8223755', 'Programming Fundamentals (FORTRAN)', 100, 4],
+        ['8223756', 'Math Lab-Practical II (Mathematica and FORTRAN)', 100, 4],
+        ['8222757', 'Physics-III (Electricity and Modern Physics)', 100, 4],
+        ['8222758', 'Physics-IV (Physics Practical)', 50, 2],
+        ['8223659', 'Methods of Statistics', 100, 4],
+        ['8223660', 'Lab: Methods of Statistics', 50, 2],
+        ['8222259', 'Bangladesh Economy', 100, 4],
+        ['8222267', 'Mathematical Economics', 50, 2],
+        ['8222859', 'General Chemistry-II', 100, 4],
+        ['8222861', 'Environmental Chemistry', 50, 2],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8223760', 'Viva-Voce (Mathematics)', 50, 2]
+      ],
+      'Chemistry': [
+        ['8222851', 'Physical Chemistry-II', 100, 4],
+        ['8222853', 'Organic Chemistry', 100, 4],
+        ['8222855', 'Chemistry of the Representative Elements & Its applications', 100, 4],
+        ['8222856', 'Quantitative Inorganic Analysis (Practical)', 100, 4],
+        ['8223757', 'Calculus II and Ordinary Differential Equations', 100, 4],
+        ['8223758', 'Math Lab (Mathematica)', 50, 2],
+        ['8222757', 'Physics-III (Electricity and Modern Physics)', 100, 4],
+        ['8222758', 'Physics-IV (Physics Practical)', 50, 2],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222858', 'Viva-Voce (Chemistry)', 50, 2]
+      ],
+      'Accounting': [
+        ['8222551', 'Intermediate Accounting (In English)', 100, 4],
+        ['8222553', 'Fundamentals of Taxation', 100, 4],
+        ['8222555', 'Business Laws and Ethics', 100, 4],
+        ['8222557', 'Business Mathematics (In English)', 100, 4],
+        ['8222559', 'Business Communication (In English)', 100, 4],
+        ['8222561', 'Macroeconomics', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (ICT Theory)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222564', 'Viva-Voce (Accounting)', 50, 2]
+      ],
+      'Philosophy': [
+        ['8221751', 'History of Western Philosophy (Modern)', 100, 4],
+        ['8221753', 'Muslim Philosophy', 100, 4],
+        ['8221755', 'Indian Philosophy: Atheistic School', 100, 4],
+        ['8221757', 'General Logic', 100, 4],
+        ['8222059 / 8222159', 'Sociology of Bangladesh Or Social Work Practice', 100, 4],
+        ['8222259 / 8221863', 'Bangladesh Economy Or Economic History of Islam', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221762', 'Viva-Voce (Philosophy)', 50, 2]
+      ],
+      'Marketing': [
+        ['8222351', 'Macroeconomics', 100, 4],
+        ['8222353', 'Principles of Accounting', 100, 4],
+        ['8222355', 'Principles of Management', 100, 4],
+        ['8222357', 'Principles of Finance', 100, 4],
+        ['8222359', 'Business Laws and Ethics', 100, 4],
+        ['8222361', 'Agricultural Marketing: Theory and Practice', 75, 3],
+        ['8222362', 'Practical', 25, 1],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221171', 'Functional English', 100, 4],
+        ['8222364', 'Viva (Marketing)', 50, 2]
+      ],
+      'Management': [
+        ['8222651', 'Principles of Accounting', 100, 4],
+        ['8222653', 'Principles of Marketing', 100, 4],
+        ['8222655', 'Principles of Finance', 100, 4],
+        ['8222657', 'Organizational Behaviour', 100, 4],
+        ['8222659', 'Legal Environment of Business', 100, 4],
+        ['8222661', 'Macroeconomics', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Theory)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222664', 'Viva (Management)', 50, 2]
+      ],
+      'Library and Information Science (LIS)': [
+        ['8223851', 'Records Management, Archives and Museology', 100, 4],
+        ['8223853', 'Information Sources and Services', 100, 4],
+        ['8223855', 'Information Resources Development', 100, 4],
+        ['8223857', 'Information Networking and Resource Sharing', 100, 4],
+        ['8221969 / 8223461', 'Fundamentals of Political Science or Social Psychology', 100, 4],
+        ['8222059 / 8222165', 'Sociology of Bangladesh or Bangladesh Society and Culture', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221171', 'Functional English', 100, 4],
+        ['8223860', 'Viva-voce (Library and Information Science)', 50, 2]
+      ],
+      'Finance and Banking': [
+        ['8222451', 'Fundamentals of Banking', 100, 4],
+        ['8222453', 'Financial Management', 100, 4],
+        ['8222455', 'Macroeconomics', 100, 4],
+        ['8222457', 'Business Law', 100, 4],
+        ['8222459', 'Principles of Management', 100, 4],
+        ['8222461', 'Principles of Marketing', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221171', 'Functional English', 100, 4],
+        ['8222462', 'Viva-Voce (Finance and Banking)', 50, 2]
+      ],
+      'English': [
+        ['8221151', 'Introduction to Drama', 100, 4],
+        ['8221153', 'Romantic Poetry', 100, 4],
+        ['8221155', 'History of English Literature', 100, 4],
+        ['8221157', 'Postcolonial Literature', 100, 4],
+        ['8222159', 'Social Work Practice', 100, 4],
+        ['8222259', 'Economy of Bangladesh', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221162', 'Viva-voce (English)', 50, 2]
+      ],
+      'Biochemistry and Molecular Biology': [
+        ['8222951', 'Enzymes & Bioenergetics', 100, 4],
+        ['8222953', 'Carbohydrate Metabolism', 100, 4],
+        ['8222955', 'Molecular Biology-I', 100, 4],
+        ['8222958', 'Biochemistry Lab-II', 100, 4],
+        ['8223057', 'Botany-II', 100, 4],
+        ['8223058', 'Botany Lab-II', 50, 2],
+        ['8223157', 'Zoology-II', 100, 4],
+        ['8223158', 'Zoology Lab-II', 50, 2],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: (Applied ICT)', 25, 1],
+        ['8221171', 'Functional English', 100, 4],
+        ['8222960', 'Viva-Voce (Biochemistry and Molecular Biology)', 50, 2]
+      ],
+      'Statistics': [
+        ['8223651', 'Probability Distribution', 100, 4],
+        ['8223653', 'Sampling Technique', 100, 4],
+        ['8223655', 'Mathematical Methods', 100, 4],
+        ['8223656', 'Lab-3: Numerical Analysis, Probability Distribution, and Sampling Technique', 50, 2],
+        ['8223658', 'Lab-4: Microsoft Excel and SPSS', 50, 2],
+        ['8223662', 'Viva-Voce', 50, 2],
+        ['8223757', 'Calculus- II and Ordinary Differential Equations', 100, 4],
+        ['8223758', 'Math Lab (Mathematica)', 50, 2],
+        ['8222261', 'Money, Banking and Public Finance', 100, 4],
+        ['8222263', 'Bangladesh Economy', 50, 2],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221171', 'Functional English', 100, 4]
+      ],
+      'Soil Science': [
+        ['8223351', 'Soil Physics-1', 100, 4],
+        ['8223353', 'General Microbiology', 100, 4],
+        ['8223355', 'Soil Mineralogy and colloids', 100, 4],
+        ['8223366', 'Soil Science Practical', 100, 4],
+        ['8222857', 'Chemistry-II', 100, 4],
+        ['8222861', 'Environmental Chemistry', 50, 2],
+        ['8223057', 'Botany – II', 100, 4],
+        ['8223058', 'Botany Practical – II', 50, 2],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8223358', 'Viva voce ( Soil Science)', 50, 2]
+      ],
+      'Environmental Science': [
+        ['8224451', 'Environmental Earth and Soil Science', 100, 4],
+        ['8224453', 'Environmental Chemistry', 100, 4],
+        ['8224455', 'Environmental Biology', 100, 4],
+        ['8224457', 'Atmospheric Science', 100, 4],
+        ['8224460', 'Laboratory and Field Work on Environmental Sciences', 100, 4],
+        ['8223255', 'Physical Geography and Environment –Bangladesh perspective', 100, 4],
+        ['8224456', 'Environment and Economics', 100, 4],
+        ['8224457', 'Environmental Biochemistry', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8224464', 'Viva-voce (Environmental Science)', 50, 2]
+      ],
+      'Economics': [
+        ['8222251', 'Agricultural and Rural Economics', 100, 4],
+        ['8222253', 'Development Economics', 100, 4],
+        ['8222255', 'Mathematics-II', 100, 4],
+        ['8222257', 'Statistics-II', 100, 4],
+        ['8221969', 'Fundamentals of Political Science', 100, 4],
+        ['8222059 / 8222263', 'Sociology of Bangladesh (or) Bangladesh Society and Culture', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8222266', 'Viva-voce (Economics)', 50, 2]
+      ],
+      'Home Economics': [
+        ['8223551', 'Food Science and Technology', 100, 4],
+        ['8223553', 'Family Resource Management', 100, 4],
+        ['8223555', 'Principles of Family Clothing', 100, 4],
+        ['8223556', 'Practical: Food Science and Technology, Family Resource Management, Principles of Family Clothing', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8223558', 'Viva-voce (Home Economics)', 50, 2],
+        ['8223457', 'Developmental Psychology (Group-A)', 100, 4],
+        ['8223458', 'Practical: Developmental Psychology (Group-A)', 50, 2],
+        ['8222959', 'Biochemistry and Metabolism (Group-A)', 100, 4],
+        ['8222960', 'Practical: Biochemistry (Group-A)', 50, 2],
+        ['8222159', 'Social Work Practice (Group-A)', 100, 4],
+        ['8222160', 'Field Work (Group-A)', 50, 2],
+        ['8222059', 'Sociology of Bangladesh (Group-B)', 100, 4],
+        ['8222165', 'Bangladesh Society and Culture (Group-B)', 100, 4],
+        ['8223261', 'Tourism Geography and Bangladesh Tourism Resources (Group-B)', 100, 4],
+        ['8222259', 'Bangladesh Economy (Group-B)', 100, 4]
+      ],
+      'History': [
+        ['8221551', 'History of Bengal, 1204-1757', 100, 4],
+        ['8221553', 'History of South Asia, 1526-1857', 100, 4],
+        ['8221555', 'History of Ancient Civilization', 100, 4],
+        ['8221557', 'History of Europe, 1453-1815', 100, 4],
+        ['8221565', 'বাংলা ভাষা ও সাহিত্য (Bangla Language and Literature)', 100, 4],
+        ['8221763', 'Fundamentals of Philosophy', 100, 4],
+        ['8221171', 'Functional English', 100, 4],
+        ['8226601', 'Applied Information and Communication Technology (Applied ICT)', 75, 3],
+        ['8226602', 'Practical: Applied ICT', 25, 1],
+        ['8221560', 'Viva-voce (History)', 50, 2]
+      ]
+    };
+
+    const GRADE_OPTIONS = [
+      ['A+', 4.00], ['A', 3.75], ['A-', 3.50],
+      ['B+', 3.25], ['B', 3.00], ['B-', 2.75],
+      ['C+', 2.50], ['C', 2.25], ['D', 2.00], ['F', 0.00]
+    ];
+
+    const deptSelect = document.getElementById('deptSelect');
+    const searchInput = document.getElementById('searchInput');
+    const courseBody = document.getElementById('courseBody');
+    const deptTitle = document.getElementById('deptTitle');
+    const deptCountBadge = document.getElementById('deptCountBadge');
+    const gpaValue = document.getElementById('gpaValue');
+    const creditsValue = document.getElementById('creditsValue');
+    const marksValue = document.getElementById('marksValue');
+
+    const gradesState = JSON.parse(localStorage.getItem('nu_cgpa_preview_grades') || '{}');
+
+    const departments = Object.keys(SYLLABI);
+    deptCountBadge.textContent = `${departments.length} Departments Loaded`;
+
+    departments.forEach((dept) => {
+      const opt = document.createElement('option');
+      opt.value = dept;
+      opt.textContent = dept;
+      deptSelect.appendChild(opt);
+    });
+
+    function getGradeKey(dept, idx) {
+      return `${dept}__${idx}`;
+    }
+
+    function calculateStats(dept) {
+      const courses = SYLLABI[dept] || [];
+      let totalCredits = 0;
+      let totalMarks = 0;
+      let weightedPoints = 0;
+
+      courses.forEach((course, idx) => {
+        const [, , marks, credits] = course;
+        totalMarks += marks;
+        totalCredits += credits;
+        const gp = gradesState[getGradeKey(dept, idx)];
+        if (typeof gp === 'number') {
+          weightedPoints += gp * credits;
+        }
+      });
+
+      const gpa = totalCredits > 0 ? (weightedPoints / totalCredits) : 0;
+      gpaValue.textContent = gpa.toFixed(2);
+      creditsValue.textContent = totalCredits;
+      marksValue.textContent = totalMarks;
+    }
+
+    function render() {
+      const dept = deptSelect.value;
+      const query = searchInput.value.trim().toLowerCase();
+      const courses = SYLLABI[dept] || [];
+
+      deptTitle.textContent = `${dept} — Second Year Courses`;
+      courseBody.innerHTML = '';
+
+      courses.forEach((course, idx) => {
+        const [code, title, marks, credits] = course;
+        if (query && !code.toLowerCase().includes(query) && !title.toLowerCase().includes(query)) {
+          return;
+        }
+
+        const tr = document.createElement('tr');
+        const currentGp = gradesState[getGradeKey(dept, idx)] ?? '';
+
+        const optionsHtml = [
+          '<option value="">Select</option>',
+          ...GRADE_OPTIONS.map(([label, val]) =>
+            `<option value="${val}" ${String(currentGp) === String(val) ? 'selected' : ''}>${label} (${val.toFixed(2)})</option>`
+          )
+        ].join('');
+
+        tr.innerHTML = `
+          <td><code>${code}</code></td>
+          <td>${title}</td>
+          <td>${marks}</td>
+          <td>${credits}</td>
+          <td>
+            <select class="grade-input" data-idx="${idx}">
+              ${optionsHtml}
+            </select>
+          </td>
+        `;
+        courseBody.appendChild(tr);
+      });
+
+      courseBody.querySelectorAll('select.grade-input').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const key = getGradeKey(dept, idx);
+          if (e.target.value === '') {
+            delete gradesState[key];
+          } else {
+            gradesState[key] = Number(e.target.value);
+          }
+          localStorage.setItem('nu_cgpa_preview_grades', JSON.stringify(gradesState));
+          calculateStats(dept);
+        });
+      });
+
+      calculateStats(dept);
+    }
+
+    deptSelect.addEventListener('change', render);
+    searchInput.addEventListener('input', render);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      const dept = deptSelect.value;
+      (SYLLABI[dept] || []).forEach((_, idx) => delete gradesState[getGradeKey(dept, idx)]);
+      localStorage.setItem('nu_cgpa_preview_grades', JSON.stringify(gradesState));
+      render();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    deptSelect.value = departments.includes('Accounting') ? 'Accounting' : departments[0];
+    render();
+  </script>
+</body>
+</html>
