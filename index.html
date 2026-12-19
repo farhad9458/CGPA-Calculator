@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NU CGPA Calculator</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="Calculate GPA and CGPA for National University (NU) Honours students (Old & New Syllabus)." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NU CGPA" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Bengali', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    }
+    .dark .glass-card {
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.06);
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+      animation: screenFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-backdrop {
+      display: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: backdropFade 0.2s ease-out;
+    }
+    .modal-backdrop.open > div {
+      animation: modalSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSoft 3.5s ease-in-out infinite;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+      }
+      .screen {
+        display: none !important;
+      }
+      #screen-result {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 selection:bg-blue-500/20 selection:text-blue-700 dark:selection:text-blue-300">
+
+  <div class="max-w-3xl mx-auto px-4 pt-5 pb-24 sm:pt-8 sm:pb-28">
+    <!-- Top Sticky Frosted Header -->
+    <header class="no-print sticky top-3 z-30 flex items-center justify-between gap-2 mb-6 px-3 py-2.5 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/70 dark:border-slate-800/80 shadow-sm">
+      <button id="btn-back-header" type="button" class="hidden p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-200/70 dark:hover:bg-slate-700 active:scale-95 transition" aria-label="Back">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="text-left flex-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-600 dark:from-blue-400 dark:via-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">CGPA Calculator</h1>
+        <p id="header-subtitle" class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">National University Honours</p>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-lang-toggle" type="button" class="px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 active:scale-95 transition">
+          বাংলা
+        </button>
+        <button id="btn-theme-toggle" type="button" class="p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-200/70 dark:hover:bg-slate-700 active:scale-95 transition" aria-label="Toggle Theme">
+          <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Screen 1: Setup -->
+    <section id="screen-setup" class="screen active">
+      <div class="glass-card bg-white/95 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden">
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 dark:from-blue-700 dark:via-indigo-700 dark:to-violet-800 px-6 py-6 sm:px-8 sm:py-7 text-white">
+          <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+          <div class="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-sky-300/20 blur-2xl"></div>
+          <div class="relative flex flex-col items-center text-center gap-3">
+            <div class="animate-float w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-900/25">
+              <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold tracking-wide text-blue-50 mb-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                NU Honours • 4.00 Scale
+              </span>
+              <h2 id="hero-title" class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">Calculate Your GPA &amp; CGPA</h2>
+              <p id="hero-subtitle" class="text-xs sm:text-sm text-blue-100/90 mt-0.5">Select your syllabus, department, and year to get started.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-5 sm:space-y-6">
+          <!-- Syllabus Toggle -->
+          <div>
+            <label id="lbl-syllabus" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              Syllabus Version
+            </label>
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+              <button id="btn-syllabus-old" type="button" class="py-2.5 px-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20">
+                Old Syllabus
+              </button>
+              <button id="btn-syllabus-new" type="button" class="py-2.5 px-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/60">
+                New Syllabus
+              </button>
+            </div>
+          </div>
+
+          <!-- Department / Subject Picker -->
+          <div>
+            <label id="lbl-department" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              Department / Subject
+            </label>
+            <button id="trigger-subject" type="button" class="group w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/15 active:scale-[0.995] transition-all text-left shadow-sm">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-blue-100/80 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </span>
+                <span id="trigger-subject-content" class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400 truncate">Select Department / Subject</span>
+              </span>
+              <span class="p-1.5 rounded-lg bg-slate-200/60 dark:bg-slate-700/60 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 group-hover:text-blue-600 dark:group-hover:text-blue-400 text-slate-500 dark:text-slate-400 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Recent Departments -->
+          <div id="recent-depts-section" class="hidden p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-2">
+              <span id="lbl-recent" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Recent Departments</span>
+              <button id="btn-clear-recent" type="button" class="text-xs font-semibold text-rose-500 hover:text-rose-600 transition">Clear</button>
+            </div>
+            <div id="recent-depts-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Academic Year Picker -->
+          <div>
+            <label id="lbl-year" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              Academic Year
+            </label>
+            <button id="trigger-year" type="button" class="group w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/15 active:scale-[0.995] transition-all text-left shadow-sm">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-indigo-100/80 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <span id="trigger-year-content" class="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400 truncate">Select Year</span>
+              </span>
+              <span class="p-1.5 rounded-lg bg-slate-200/60 dark:bg-slate-700/60 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 group-hover:text-blue-600 dark:group-hover:text-blue-400 text-slate-500 dark:text-slate-400 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Start Button -->
+          <button id="btn-start" type="button" class="group w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+            Next: Select Grades
+          </button>
+
+          <!-- Utility Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button id="btn-open-grading" type="button" class="py-3 px-4 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-white dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 active:scale-[0.98] transition shadow-sm">
+              Grading Scale
+            </button>
+            <button id="btn-open-saved" type="button" class="py-3 px-4 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-white dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 active:scale-[0.98] transition shadow-sm">
+              <span id="lbl-saved-btn">Saved Sheets</span> (<span id="saved-count">0</span>)
+            </button>
+          </div>
+
+          <button id="btn-open-total-cgpa" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/70 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/50 text-sm font-bold text-indigo-700 dark:text-indigo-300 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span id="lbl-open-total-cgpa">4 Years Total CGPA</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Courses & Grade Selection -->
+    <section id="screen-courses" class="screen">
+      <div class="glass-card bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/60">
+          <div class="min-w-0">
+            <h2 id="courses-dept-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white truncate">Department</h2>
+            <p id="courses-meta" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">1st Year • Old Syllabus</p>
+          </div>
+          <button id="btn-add-custom" type="button" class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 active:scale-95 transition">
+            + Add Subject
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3 px-3 sm:px-4 w-10">#</th>
+                <th id="th-course" class="py-3 px-2 sm:px-4">Course Name</th>
+                <th id="th-marks" class="py-3 px-2 text-center">Marks</th>
+                <th id="th-credit" class="py-3 px-2 text-center">Credit</th>
+                <th id="th-grade" class="py-3 px-3 text-center w-36 sm:w-44">Grade</th>
+              </tr>
+            </thead>
+            <tbody id="courses-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <div class="p-4 sm:p-6 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center gap-3">
+          <button id="btn-reset-grades" type="button" class="py-3 px-5 rounded-2xl bg-slate-200/90 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm transition active:scale-[0.98]">
+            Reset
+          </button>
+          <button id="btn-calculate" type="button" class="flex-1 py-3 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-700 hover:via-indigo-700 hover:to-blue-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition active:scale-[0.98]">
+            CALCULATE
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Result -->
+    <section id="screen-result" class="screen">
+      <div class="print-card glass-card bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-center text-white">
+          <p id="res-dept-year" class="text-sm font-medium text-blue-100 mb-1">Accounting • 1st Year</p>
+          <p id="lbl-your-cgpa" class="text-xs uppercase tracking-widest text-blue-200 font-semibold">Your GPA / CGPA</p>
+          <div id="res-gpa" class="text-5xl sm:text-6xl font-extrabold tracking-tight my-2">0.00</div>
+          <span id="res-letter" class="inline-block px-4 py-1 rounded-full bg-white/20 text-sm font-bold">-</span>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div id="res-total-credit" class="text-lg font-bold text-slate-900 dark:text-white">0</div>
+              <div id="lbl-res-credit" class="text-xs text-slate-500 dark:text-slate-400">Total Credits</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div id="res-total-points" class="text-lg font-bold text-slate-900 dark:text-white">0.00</div>
+              <div id="lbl-res-points" class="text-xs text-slate-500 dark:text-slate-400">Total Points</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div id="res-status" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">Pass</div>
+              <div id="lbl-res-status" class="text-xs text-slate-500 dark:text-slate-400">Status</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-2.5 px-3">Course Name</th>
+                  <th class="py-2.5 px-2 text-center">Credit</th>
+                  <th class="py-2.5 px-2 text-center">Grade</th>
+                  <th class="py-2.5 px-3 text-center">Point</th>
+                </tr>
+              </thead>
+              <tbody id="res-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+
+          <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="btn-save-sheet" type="button" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition active:scale-[0.98]">
+              Save Sheet
+            </button>
+            <button id="btn-print" type="button" class="py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition active:scale-[0.98]">
+              Print / PDF
+            </button>
+            <button id="btn-edit-grades" type="button" class="py-3 px-4 rounded-2xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-semibold text-sm transition active:scale-[0.98]">
+              Edit Grades
+            </button>
+          </div>
+
+          <!-- Print-only Footer -->
+          <div class="hidden print:block pt-6 mt-4 border-t border-slate-300 text-center text-xs text-slate-600 font-medium">
+            Developed by Farhad
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: 4 Years Total CGPA Calculator -->
+    <section id="screen-total-cgpa" class="screen">
+      <div class="glass-card bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
+          <h2 id="total-cgpa-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">4 Years Total CGPA</h2>
+          <p id="total-cgpa-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Enter each year's GPA and total credits to calculate your final CGPA.</p>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-3.5">
+          <div class="grid grid-cols-12 gap-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+            <div class="col-span-4">Year</div>
+            <div class="col-span-4 text-center">GPA (0.00–4.00)</div>
+            <div class="col-span-4 text-center">Credits</div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 items-center">
+            <span class="col-span-4 text-sm font-semibold">1st Year</span>
+            <input type="number" step="0.01" min="0" max="4" placeholder="GPA" data-year="1" class="tc-gpa col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+            <input type="number" step="0.5" min="0" value="24" placeholder="Credits" data-year="1" class="tc-cr col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 items-center">
+            <span class="col-span-4 text-sm font-semibold">2nd Year</span>
+            <input type="number" step="0.01" min="0" max="4" placeholder="GPA" data-year="2" class="tc-gpa col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+            <input type="number" step="0.5" min="0" value="28" placeholder="Credits" data-year="2" class="tc-cr col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 items-center">
+            <span class="col-span-4 text-sm font-semibold">3rd Year</span>
+            <input type="number" step="0.01" min="0" max="4" placeholder="GPA" data-year="3" class="tc-gpa col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+            <input type="number" step="0.5" min="0" value="32" placeholder="Credits" data-year="3" class="tc-cr col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 items-center">
+            <span class="col-span-4 text-sm font-semibold">4th Year</span>
+            <input type="number" step="0.01" min="0" max="4" placeholder="GPA" data-year="4" class="tc-gpa col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+            <input type="number" step="0.5" min="0" value="40" placeholder="Credits" data-year="4" class="tc-cr col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="flex gap-3 pt-3">
+            <button id="btn-tc-reset" type="button" class="py-3 px-5 rounded-2xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold text-sm transition active:scale-[0.98]">
+              Reset
+            </button>
+            <button id="btn-tc-calculate" type="button" class="flex-1 py-3 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition active:scale-[0.98]">
+              CALCULATE TOTAL CGPA
+            </button>
+          </div>
+
+          <div id="tc-result-box" class="hidden mt-4 p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Final Cumulative CGPA</p>
+            <div id="tc-final-cgpa" class="text-5xl font-extrabold text-emerald-600 dark:text-emerald-400 my-1.5">0.00</div>
+            <p id="tc-final-meta" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Total Credits: 0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Footer -->
+  <footer class="no-print fixed bottom-3 left-1/2 -translate-x-1/2 z-30">
+    <a href="https://www.facebook.com/share/1EFNBBnBH1/" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/90 dark:hover:bg-blue-950/90 shadow-lg hover:shadow-xl transition-all duration-200 active:scale-[0.98] whitespace-nowrap" aria-label="Farhad Facebook Profile" title="Facebook Profile">
+      <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Developed by <span class="font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">Farhad</span>
+      </span>
+      <span class="w-6 h-6 rounded-full bg-[#1877F2]/10 dark:bg-[#4599FF]/15 text-[#1877F2] dark:text-[#4599FF] flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z" />
+        </svg>
+      </span>
+    </a>
+  </footer>
+
+  <!-- Toast / Message Box -->
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-sm font-medium shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- Department Picker Modal -->
+  <div id="modal-dept" class="modal-backdrop fixed inset-0 z-40 items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Select Department</h3>
+        <button data-close="modal-dept" type="button" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition">✕</button>
+      </div>
+      <div id="dept-picker-list" class="custom-scroll overflow-y-auto p-2.5 divide-y divide-slate-100/80 dark:divide-slate-800/70 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Year Picker Modal -->
+  <div id="modal-year" class="modal-backdrop fixed inset-0 z-40 items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-year-title" class="text-base font-bold text-slate-900 dark:text-white">Select Academic Year</h3>
+        <button data-close="modal-year" type="button" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition">✕</button>
+      </div>
+      <div id="year-picker-list" class="p-3 space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Custom Grade Picker Modal -->
+  <div id="modal-grade" class="modal-backdrop fixed inset-0 z-40 items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="modal-grade-title" class="text-base font-bold text-slate-900 dark:text-white truncate">Select Grade</h3>
+          <p id="modal-grade-course" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Course Name</p>
+        </div>
+        <button data-close="modal-grade" type="button" class="w-8 h-8 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition">✕</button>
+      </div>
+      <div id="grade-picker-grid" class="custom-scroll overflow-y-auto p-3.5 grid grid-cols-2 gap-2.5"></div>
+      <div class="px-3.5 pb-3.5 pt-1">
+        <button id="btn-clear-grade" type="button" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs transition active:scale-[0.98]">
+          Clear Selection
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Sheets Modal -->
+  <div id="modal-saved" class="modal-backdrop fixed inset-0 z-40 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[80vh] flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Saved Result Sheets</h3>
+        <button data-close="modal-saved" type="button" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">✕</button>
+      </div>
+      <div id="saved-list" class="custom-scroll p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Add Custom Subject Modal -->
+  <div id="modal-custom" class="modal-backdrop fixed inset-0 z-40 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Add Custom Subject</h3>
+        <button data-close="modal-custom" type="button" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">✕</button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Subject Name</label>
+          <input id="custom-name" type="text" placeholder="e.g. Elective Course" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Marks</label>
+            <input id="custom-marks" type="number" value="100" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Credit</label>
+            <input id="custom-credit" type="number" step="0.5" value="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <button id="btn-save-custom" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
+          Add Subject
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grading Scale Modal -->
+  <div id="modal-grading" class="modal-backdrop fixed inset-0 z-40 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">NU Grading Scale</h3>
+        <button data-close="modal-grading" type="button" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <th class="py-2">Marks (%)</th>
+              <th class="py-2 text-center">Letter Grade</th>
+              <th class="py-2 text-center">Grade Point</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+            <tr><td class="py-2">80% and above</td><td class="py-2 text-center font-bold text-emerald-600">A+</td><td class="py-2 text-center">4.00</td></tr>
+            <tr><td class="py-2">75% to &lt;80%</td><td class="py-2 text-center font-bold text-emerald-600">A</td><td class="py-2 text-center">3.75</td></tr>
+            <tr><td class="py-2">70% to &lt;75%</td><td class="py-2 text-center font-bold text-blue-600">A-</td><td class="py-2 text-center">3.50</td></tr>
+            <tr><td class="py-2">65% to &lt;70%</td><td class="py-2 text-center font-bold text-blue-600">B+</td><td class="py-2 text-center">3.25</td></tr>
+            <tr><td class="py-2">60% to &lt;65%</td><td class="py-2 text-center font-bold text-blue-600">B</td><td class="py-2 text-center">3.00</td></tr>
+            <tr><td class="py-2">55% to &lt;60%</td><td class="py-2 text-center font-bold text-amber-600">B-</td><td class="py-2 text-center">2.75</td></tr>
+            <tr><td class="py-2">50% to &lt;55%</td><td class="py-2 text-center font-bold text-amber-600">C+</td><td class="py-2 text-center">2.50</td></tr>
+            <tr><td class="py-2">45% to &lt;50%</td><td class="py-2 text-center font-bold text-amber-600">C</td><td class="py-2 text-center">2.25</td></tr>
+            <tr><td class="py-2">40% to &lt;45%</td><td class="py-2 text-center font-bold text-orange-600">D</td><td class="py-2 text-center">2.00</td></tr>
+            <tr><td class="py-2">Below 40%</td><td class="py-2 text-center font-bold text-rose-600">F</td><td class="py-2 text-center">0.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GRADE_OPTIONS = [
+      { label: "A+", value: "4.00", letter: "A+", range: "80%+", cls: "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300", activeCls: "bg-emerald-600 text-white border-emerald-600" },
+      { label: "A",  value: "3.75", letter: "A",  range: "75–79%", cls: "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300", activeCls: "bg-emerald-500 text-white border-emerald-500" },
+      { label: "A-", value: "3.50", letter: "A-", range: "70–74%", cls: "bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300", activeCls: "bg-blue-600 text-white border-blue-600" },
+      { label: "B+", value: "3.25", letter: "B+", range: "65–69%", cls: "bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300", activeCls: "bg-blue-500 text-white border-blue-500" },
+      { label: "B",  value: "3.00", letter: "B",  range: "60–64%", cls: "bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300", activeCls: "bg-indigo-600 text-white border-indigo-600" },
+      { label: "B-", value: "2.75", letter: "B-", range: "55–59%", cls: "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300", activeCls: "bg-amber-500 text-white border-amber-500" },
+      { label: "C+", value: "2.50", letter: "C+", range: "50–54%", cls: "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300", activeCls: "bg-amber-600 text-white border-amber-600" },
+      { label: "C",  value: "2.25", letter: "C",  range: "45–49%", cls: "bg-orange-50 dark:bg-orange-950/50 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300", activeCls: "bg-orange-500 text-white border-orange-500" },
+      { label: "D",  value: "2.00", letter: "D",  range: "40–44%", cls: "bg-orange-50 dark:bg-orange-950/50 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300", activeCls: "bg-orange-600 text-white border-orange-600" },
+      { label: "F",  value: "0.00", letter: "F",  range: "<40%", cls: "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300", activeCls: "bg-rose-600 text-white border-rose-600" }
+    ];
+
+    const YEARS = [
+      { id: 1, en: "1st Year", bn: "১ম বর্ষ" },
+      { id: 2, en: "2nd Year", bn: "২য় বর্ষ" },
+      { id: 3, en: "3rd Year", bn: "৩য় বর্ষ" },
+      { id: 4, en: "4th Year", bn: "৪র্থ বর্ষ" }
+    ];
+
+    const I18N = {
+      en: {
+        subtitle: "National University Honours",
+        langBtn: "বাংলা",
+        heroTitle: "Calculate Your GPA & CGPA",
+        heroSubtitle: "Select your syllabus, department, and year to get started.",
+        syllabus: "Syllabus Version",
+        oldSyllabus: "Old Syllabus",
+        newSyllabus: "New Syllabus",
+        department: "Department / Subject",
+        recent: "Recent Departments",
+        clear: "Clear",
+        year: "Academic Year",
+        start: "Next: Select Grades",
+        grading: "Grading Scale",
+        saved: "Saved Sheets",
+        selectDept: "Select Department / Subject",
+        selectYear: "Select Year",
+        course: "Course Name",
+        marks: "Marks",
+        credit: "Credit",
+        grade: "Grade",
+        reset: "Reset",
+        calculate: "CALCULATE",
+        yourCgpa: "Your GPA / CGPA",
+        totalCredits: "Total Credits",
+        totalPoints: "Total Points",
+        status: "Status",
+        pass: "Pass",
+        fail: "Fail",
+        totalCgpaBtn: "4 Years Total CGPA",
+        totalCgpaSub: "Enter each year's GPA and total credits to calculate your final CGPA.",
+        tcCalcBtn: "CALCULATE TOTAL CGPA"
+      },
+      bn: {
+        subtitle: "জাতীয় বিশ্ববিদ্যালয় অনার্স",
+        langBtn: "English",
+        heroTitle: "আপনার GPA ও CGPA হিসাব করুন",
+        heroSubtitle: "শুরু করতে সিলেবাস, ডিপার্টমেন্ট এবং বর্ষ নির্বাচন করুন।",
+        syllabus: "সিলেবাস নির্বাচন করুন",
+        oldSyllabus: "পুরাতন সিলেবাস",
+        newSyllabus: "নতুন সিলেবাস",
+        department: "বিভাগ / ডিপার্টমেন্ট",
+        recent: "সাম্প্রতিক ডিপার্টমেন্ট",
+        clear: "মুছুন",
+        year: "শিক্ষাবর্ষ / বর্ষ",
+        start: "পরবর্তী: গ্রেড নির্বাচন করুন",
+        grading: "গ্রেডিং স্কেল",
+        saved: "সংরক্ষিত রেজাল্ট",
+        selectDept: "ডিপার্টমেন্ট / সাবজেক্ট নির্বাচন করুন",
+        selectYear: "বর্ষ নির্বাচন করুন",
+        course: "কোর্সের নাম",
+        marks: "নম্বর",
+        credit: "ক্রেডিট",
+        grade: "গ্রেড",
+        reset: "রিসেট",
+        calculate: "হিসাব করুন",
+        yourCgpa: "আপনার GPA / CGPA",
+        totalCredits: "মোট ক্রেডিট",
+        totalPoints: "মোট পয়েন্ট",
+        status: "ফলাফল",
+        pass: "উত্তীর্ণ",
+        fail: "অকৃতকার্য",
+        totalCgpaBtn: "৪ বছরের টোটাল CGPA",
+        totalCgpaSub: "প্রতিটি বর্ষের GPA এবং মোট ক্রেডিট দিয়ে আপনার চূড়ান্ত CGPA হিসাব করুন।",
+        tcCalcBtn: "টোটাল CGPA হিসাব করুন"
+      }
+    };
+
+    const SYLLABI = {
+      old: {
+        "Accounting": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Principles of Accounting (212501)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (212503)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (212505)", marks: 100, credit: 4 },
+            { name: "Principles of Management (212507)", marks: 100, credit: 4 },
+            { name: "Micro Economics (212509)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Computer and Information Technology (222501)", marks: 100, credit: 4 },
+            { name: "Taxation in Bangladesh (222503)", marks: 100, credit: 4 },
+            { name: "Intermediate Accounting (222505)", marks: 100, credit: 4 },
+            { name: "Business Statistics (In English) (222507)", marks: 100, credit: 4 },
+            { name: "Macro Economics (222509)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (222511)", marks: 100, credit: 4 },
+            { name: "Business Communication and Report Writing (In English) (222513)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Audit and Assurance (232501)", marks: 100, credit: 4 },
+            { name: "Advanced Accounting-I (232503)", marks: 100, credit: 4 },
+            { name: "Cost Accounting (232505)", marks: 100, credit: 4 },
+            { name: "Management Accounting (In English) (232507)", marks: 100, credit: 4 },
+            { name: "Business and Commercial Laws (232509)", marks: 100, credit: 4 },
+            { name: "Entrepreneurship (232511)", marks: 100, credit: 4 },
+            { name: "Financial Management (232513)", marks: 100, credit: 4 },
+            { name: "Banking and Insurance Theories, Laws and Accounts (232515)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Accounting Theory (242501)", marks: 100, credit: 4 },
+            { name: "Advanced Auditing & Professional Ethics (242503)", marks: 100, credit: 4 },
+            { name: "Accounting Information Systems (242505)", marks: 100, credit: 4 },
+            { name: "Organizational Behavior (242507)", marks: 100, credit: 4 },
+            { name: "Corporate Law and Practices (242509)", marks: 100, credit: 4 },
+            { name: "Working Capital Management And Financial Statement Analysis (242511)", marks: 100, credit: 4 },
+            { name: "Advanced Accounting-II (242513)", marks: 100, credit: 4 },
+            { name: "Investment Analysis and Portfolio Management (242515)", marks: 100, credit: 4 },
+            { name: "Research Methodology (In English) (242517)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (242518)", marks: 100, credit: 4 }
+          ]
+        },
+        "Anthropology": {
+          1: [
+            { name: "Principles of Economics (212209)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introduction to Anthropology (214001)", marks: 100, credit: 4 },
+            { name: "Kinship (214003)", marks: 100, credit: 4 },
+            { name: "Introduction to Biological Anthropology and Archaeology (214005)", marks: 100, credit: 4 },
+            { name: "Other Cultures (214007)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Sociology of Bangladesh or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (222209)", marks: 100, credit: 4 },
+            { name: "Early Anthropological Theory (224001)", marks: 100, credit: 4 },
+            { name: "Research Methodology-I (224003)", marks: 100, credit: 4 },
+            { name: "Economic Anthropology (224005)", marks: 100, credit: 4 },
+            { name: "European Social History and Culture (224007)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Anthropological Theory-II (234001)", marks: 100, credit: 4 },
+            { name: "Political Anthropology (234003)", marks: 100, credit: 4 },
+            { name: "Peasant Society (234005)", marks: 100, credit: 4 },
+            { name: "Religion and Anthropology (234007)", marks: 100, credit: 4 },
+            { name: "Environmental Anthropology (234009)", marks: 100, credit: 4 },
+            { name: "Gender Issues (234011)", marks: 100, credit: 4 },
+            { name: "Ethnic Identity and Nationalism (234013)", marks: 100, credit: 4 },
+            { name: "Reading Ethnographic Texts (234015)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Contemporary Anthropological Theory (244001)", marks: 100, credit: 4 },
+            { name: "Research Methods-II (244003)", marks: 100, credit: 4 },
+            { name: "Anthropology of Development (244005)", marks: 100, credit: 4 },
+            { name: "Medical Anthropology (244007)", marks: 100, credit: 4 },
+            { name: "Urban Anthropology (244009)", marks: 100, credit: 4 },
+            { name: "South Asian Society and Culture (244011)", marks: 100, credit: 4 },
+            { name: "Language, Society and Culture (244013)", marks: 100, credit: 4 },
+            { name: "Social Inequality (244015)", marks: 100, credit: 4 },
+            { name: "Emerging Issues in Anthropology (244017)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (244018)", marks: 100, credit: 4 }
+          ]
+        },
+        "Arabic": {
+          1: [
+            { name: "Al-Quran & Al-Hadith (211201)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (500-750 AD) (211203)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-I (211205)", marks: 100, credit: 4 },
+            { name: "Arabic Grammar (Sarf) (211207)", marks: 100, credit: 4 },
+            { name: "Islamic Ideology-I (211209)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Classical Poetry (221201)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-2 (221203)", marks: 100, credit: 4 },
+            { name: "Arabic Grammar (Nahu) (221205)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (750-1258 A.D) (221207)", marks: 100, credit: 4 },
+            { name: "Islamic Ideology-2 (221209)", marks: 100, credit: 4 },
+            { name: "Political Organization and Political System of UK and USA (221909)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Classical Prose (231201)", marks: 100, credit: 4 },
+            { name: "Modern Prose (231203)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-III (231205)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (1258-1798 AD.) (231207)", marks: 100, credit: 4 },
+            { name: "Ilmul Balagah and Ilmul Arud (231209)", marks: 100, credit: 4 },
+            { name: "History of Islam (570-750 AD.) (231211)", marks: 100, credit: 4 },
+            { name: "Arabic Philology and Arabic Literary Criticism (Theoretical) (231213)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy-I (231215)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Modern Poetry (241201)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (1789-Till now) (241203)", marks: 100, credit: 4 },
+            { name: "Arabic Literary Criticism (241205)", marks: 100, credit: 4 },
+            { name: "Modern prose (Novel and Drama) (241207)", marks: 100, credit: 4 },
+            { name: "Ilmul Kalam (241209)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-IV (241211)", marks: 100, credit: 4 },
+            { name: "History of Islam (750-1258AD) (241213)", marks: 100, credit: 4 },
+            { name: "Studies of Arabic in Bengal (241215)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy-2 (241217)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (241218)", marks: 100, credit: 4 }
+          ]
+        },
+        "Bangla": {
+          1: [
+            { name: "History and Culture of Bangladesh and Bengalees (211001)", marks: 100, credit: 4 },
+            { name: "History of Bangla Language and Functional Bangla (211003)", marks: 100, credit: 4 },
+            { name: "Bangla Poetry-1 (211005)", marks: 100, credit: 4 },
+            { name: "Bangla Novel-1 (211007)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or another subject (212009)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "History of Bengali Literature-1 (Ancients and Medieval) (221001)", marks: 100, credit: 4 },
+            { name: "Poetry of Medieval Age (221003)", marks: 100, credit: 4 },
+            { name: "Bengali Poetry-2 (221005)", marks: 100, credit: 4 },
+            { name: "Bengali Drama-1 (221007)", marks: 100, credit: 4 },
+            { name: "Political Organization and The Political System of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "History of Bangla Literature-II (1801-1947) (231001)", marks: 100, credit: 4 },
+            { name: "Poetry of Ancient and Medieval AGE (231003)", marks: 100, credit: 4 },
+            { name: "Bangla Short Story-I (231005)", marks: 100, credit: 4 },
+            { name: "Theory of Folklore and Bangla Folk Literature (231007)", marks: 100, credit: 4 },
+            { name: "Literary forms, Literary principles (Theory Rasa), Ornamentation (231009)", marks: 100, credit: 4 },
+            { name: "Bangla Prose-I (231011)", marks: 100, credit: 4 },
+            { name: "Bangla Comedy and Literature of Traveling (231013)", marks: 100, credit: 4 },
+            { name: "Bangla Novel-2 (231015)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "History of Bangla Literature-3 (241001)", marks: 100, credit: 4 },
+            { name: "Bangla Novel-3 (241003)", marks: 100, credit: 4 },
+            { name: "Western Literary Theories and Methods of Literary Criticism (241005)", marks: 100, credit: 4 },
+            { name: "Bangla Drama-2 (241007)", marks: 100, credit: 4 },
+            { name: "Classical Literature (Translated) (241009)", marks: 100, credit: 4 },
+            { name: "Bangla Short Stories-2 (241011)", marks: 100, credit: 4 },
+            { name: "Bangla Poetry-3 (241013)", marks: 100, credit: 4 },
+            { name: "Phonetics and Linguistics (241015)", marks: 100, credit: 4 },
+            { name: "Literature on Bangladesh Liberation War (241017)", marks: 100, credit: 4 },
+            { name: "Viva-voce (241018)", marks: 100, credit: 4 }
+          ]
+        },
+        "Biochemistry and Molecular Biology": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Biophysical and Bioorganic Chemistry (212901)", marks: 100, credit: 4 },
+            { name: "Introductory Biochemistry (212903)", marks: 100, credit: 4 },
+            { name: "Biochemistry Practical (212904)", marks: 100, credit: 4 },
+            { name: "Botany-I (213007)", marks: 100, credit: 4 },
+            { name: "Botany-I Practical (213008)", marks: 50, credit: 2 },
+            { name: "Zoology-I (213105)", marks: 100, credit: 4 },
+            { name: "Zoology-I Practical (213106)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Enzymes & Bioenergetics (222901)", marks: 100, credit: 4 },
+            { name: "Carbohydrates Metabolism (222903)", marks: 50, credit: 2 },
+            { name: "Molecular Biology-I (222905)", marks: 100, credit: 4 },
+            { name: "Computer Fundamentals (222907)", marks: 50, credit: 2 },
+            { name: "Biochemistry Practical (222908)", marks: 100, credit: 4 },
+            { name: "Botany-II (223007)", marks: 100, credit: 4 },
+            { name: "Botany Practical-II (223008)", marks: 50, credit: 2 },
+            { name: "Zoology-II (223107)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-II (223108)", marks: 50, credit: 2 }
+          ],
+          3: [
+            { name: "Metabolism of Lipids and Nitrogenous Compounds (232901)", marks: 100, credit: 4 },
+            { name: "Molecular Biology-II (232903)", marks: 100, credit: 4 },
+            { name: "Molecular Genetics & Clinical Biochemistry (232905)", marks: 100, credit: 4 },
+            { name: "Microbiology (232907)", marks: 100, credit: 4 },
+            { name: "Human Physiology (232909)", marks: 100, credit: 4 },
+            { name: "Human Nutrition (232911)", marks: 100, credit: 4 },
+            { name: "Endocrinology (232913)", marks: 100, credit: 4 },
+            { name: "Practical (232914)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Cell Biology (242901)", marks: 100, credit: 4 },
+            { name: "Molecular Biology-III (242903)", marks: 100, credit: 4 },
+            { name: "Plant Biochemistry & Biotechnology (242905)", marks: 100, credit: 4 },
+            { name: "Immunology (242907)", marks: 100, credit: 4 },
+            { name: "Industrial Biotechnology (242909)", marks: 100, credit: 4 },
+            { name: "Virology & Cancer Biology (242911)", marks: 100, credit: 4 },
+            { name: "Biochemistry of Natural Products (242913)", marks: 100, credit: 4 },
+            { name: "Biostatistics (242915)", marks: 100, credit: 4 },
+            { name: "Practical (242916)", marks: 100, credit: 4 },
+            { name: "Viva-voce (242918)", marks: 100, credit: 4 }
+          ]
+        },
+        "Botany": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "Microbiology (213001)", marks: 75, credit: 3 },
+            { name: "Mycology (213003)", marks: 75, credit: 3 },
+            { name: "Phycology (213005)", marks: 75, credit: 3 },
+            { name: "Practical-I (213006)", marks: 75, credit: 3 },
+            { name: "Zoology-I (213105)", marks: 100, credit: 4 },
+            { name: "Zoology-I Practical (213106)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "General Chemistry-II (222807)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (222809)", marks: 50, credit: 2 },
+            { name: "Higher Cryptogams (223001)", marks: 100, credit: 4 },
+            { name: "Taxonomy of Angiosperms (223003)", marks: 100, credit: 4 },
+            { name: "Plant Anatomy and Embryology (223005)", marks: 100, credit: 4 },
+            { name: "Practical-II (223006)", marks: 100, credit: 4 },
+            { name: "Zoology-II (223107)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-II (223108)", marks: 50, credit: 2 }
+          ],
+          3: [
+            { name: "Gymnosperm, Paleobotany and Palynology (233001)", marks: 100, credit: 4 },
+            { name: "Plant Physiology and Plant Nutrition (233003)", marks: 100, credit: 4 },
+            { name: "Plant Biochemistry (233005)", marks: 100, credit: 4 },
+            { name: "Ecology and Environmental Science (233007)", marks: 100, credit: 4 },
+            { name: "Plant Pathology (233009)", marks: 100, credit: 4 },
+            { name: "Cytology and Cytogenetics (233011)", marks: 100, credit: 4 },
+            { name: "Genetics (233013)", marks: 100, credit: 4 },
+            { name: "Practical-III (233014)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Agronomy and Horticulture (243001)", marks: 100, credit: 4 },
+            { name: "Economic Botany, Ethnobotany and Pharmacognosy (243003)", marks: 100, credit: 4 },
+            { name: "Limnology and Aquaculture (243005)", marks: 100, credit: 4 },
+            { name: "Biodiversity and Evolution (243007)", marks: 100, credit: 4 },
+            { name: "Plant Breeding (243009)", marks: 100, credit: 4 },
+            { name: "Molecular Biology and Bioinformatics (243011)", marks: 100, credit: 4 },
+            { name: "Biostatistics and Research Methodology (243013)", marks: 100, credit: 4 },
+            { name: "Biotechnology and Genetic Engineering (243015)", marks: 100, credit: 4 },
+            { name: "Practical Paper-IV (243016)", marks: 100, credit: 4 },
+            { name: "Viva-voce (243018)", marks: 100, credit: 4 }
+          ]
+        },
+        "Chemistry": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Physics-I (Mechanics, Properties of Matter, Waves & Optics) (212707)", marks: 100, credit: 4 },
+            { name: "Physics-II (Heat, Thermodynamics and Radiation) (212709)", marks: 50, credit: 2 },
+            { name: "Physical Chemistry-I (212801)", marks: 75, credit: 3 },
+            { name: "Fundamentals of Organic Chemistry (212803)", marks: 75, credit: 3 },
+            { name: "Fundamentals of Inorganic Chemistry (212805)", marks: 75, credit: 3 },
+            { name: "Chemistry Practical (212806)", marks: 75, credit: 3 },
+            { name: "Fundamentals of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "Calculus-I (213711)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Physics-III (Electricity and Modern Physics) (222707)", marks: 100, credit: 4 },
+            { name: "Physics-IV (Physics Practical) (222708)", marks: 50, credit: 2 },
+            { name: "Physical Chemistry-II (222801)", marks: 100, credit: 4 },
+            { name: "Organic Chemistry (222803)", marks: 100, credit: 4 },
+            { name: "Chemistry of the Representative Elements (222805)", marks: 100, credit: 4 },
+            { name: "Quantitative Inorganic Analysis (Practical) (222806)", marks: 100, credit: 4 },
+            { name: "Calculus-II (223707)", marks: 100, credit: 4 },
+            { name: "Math Lab (Practical) (223708)", marks: 50, credit: 2 }
+          ],
+          3: [
+            { name: "Physical Chemistry-III (232801)", marks: 100, credit: 4 },
+            { name: "Stereochemistry (232803)", marks: 100, credit: 4 },
+            { name: "Advanced Concepts of Atomic Structure and Chemical Bonding (232805)", marks: 100, credit: 4 },
+            { name: "Coordination Chemistry and Organometallic Chemistry (232807)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Analytical Chemistry (232809)", marks: 100, credit: 4 },
+            { name: "Industrial Chemistry (232811)", marks: 100, credit: 4 },
+            { name: "Agricultural Chemistry (232813)", marks: 100, credit: 4 },
+            { name: "Physical Chemistry Practical (232814)", marks: 50, credit: 2 },
+            { name: "Organic Chemistry Practical (232816)", marks: 50, credit: 2 }
+          ],
+          4: [
+            { name: "Physical Chemistry-IV (242801)", marks: 100, credit: 4 },
+            { name: "Selected Topics in Organic Chemistry (242803)", marks: 100, credit: 4 },
+            { name: "Selected Topics in Inorganic Chemistry (242805)", marks: 100, credit: 4 },
+            { name: "Nuclear Chemistry (242807)", marks: 100, credit: 4 },
+            { name: "Organic Polymers (242809)", marks: 100, credit: 4 },
+            { name: "Reaction Mechanism (242811)", marks: 100, credit: 4 },
+            { name: "Separation Techniques (242813)", marks: 100, credit: 4 },
+            { name: "Chemical Spectroscopy (242815)", marks: 100, credit: 4 },
+            { name: "Practical Chemistry (Organic) (242816)", marks: 50, credit: 2 },
+            { name: "Practical Chemistry (Industrial) (242818)", marks: 50, credit: 2 }
+          ]
+        },
+        "Economics": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or Introduction to Social Work (212009)", marks: 100, credit: 4 },
+            { name: "Basic Microeconomics (212201)", marks: 100, credit: 4 },
+            { name: "Basic Macroeconomics (212203)", marks: 100, credit: 4 },
+            { name: "Basic Mathematics (212205)", marks: 100, credit: 4 },
+            { name: "Basic Statistics (212207)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Political Organization And Political System Of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 },
+            { name: "Intermediate Microeconomics (222201)", marks: 100, credit: 4 },
+            { name: "Mathematical Economics (222203)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (222205)", marks: 100, credit: 4 },
+            { name: "Computer and Information Technology (222207)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Intermediate Macroeconomics (232201)", marks: 100, credit: 4 },
+            { name: "Statistics for Economics (232203)", marks: 100, credit: 4 },
+            { name: "Studies on Bangladesh Economy (232205)", marks: 100, credit: 4 },
+            { name: "Development of Economics (232207)", marks: 100, credit: 4 },
+            { name: "International Economics-I (232209)", marks: 100, credit: 4 },
+            { name: "Public Finance (232211)", marks: 100, credit: 4 },
+            { name: "Urban Economics (232213)", marks: 100, credit: 4 },
+            { name: "Agricultural and Rural Economics (232215)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Money, Banking and Finance (242201)", marks: 100, credit: 4 },
+            { name: "International Economics-II (242203)", marks: 100, credit: 4 },
+            { name: "Research Methodology (242205)", marks: 100, credit: 4 },
+            { name: "Industrial Economics (242207)", marks: 100, credit: 4 },
+            { name: "Environmental and Resource Economics (242209)", marks: 100, credit: 4 },
+            { name: "Population and Health Economics (242211)", marks: 100, credit: 4 },
+            { name: "Economic Thought (242213)", marks: 100, credit: 4 },
+            { name: "Econometrics or another one (242215)", marks: 100, credit: 4 },
+            { name: "Islamic Economics or another one (242217)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (242218)", marks: 100, credit: 4 }
+          ]
+        },
+        "English": {
+          1: [
+            { name: "English Reading Skills (211101)", marks: 100, credit: 4 },
+            { name: "English Writing Skills (211103)", marks: 100, credit: 4 },
+            { name: "Introduction to Poetry (211105)", marks: 100, credit: 4 },
+            { name: "Introduction to Prose: Fiction and Non-Fiction (211107)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or Introduction to Social Work (212009)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Introduction to Drama (221101)", marks: 100, credit: 4 },
+            { name: "Romantic Poetry (221103)", marks: 100, credit: 4 },
+            { name: "Advanced Reading and Writing (221105)", marks: 100, credit: 4 },
+            { name: "History of English Literature (221107)", marks: 100, credit: 4 },
+            { name: "Political Organization and The Political System of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh Or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Elizabethan and Jacobean Drama (231101)", marks: 100, credit: 4 },
+            { name: "16th and 17th Century Poetry (231103)", marks: 100, credit: 4 },
+            { name: "17th and 18th Century Non-Fictional Prose (231105)", marks: 100, credit: 4 },
+            { name: "Restoration and Eighteenth Century Fiction (231107)", marks: 100, credit: 4 },
+            { name: "Restoration and Eighteenth Century Poetry and Drama (231109)", marks: 100, credit: 4 },
+            { name: "Victorian Poetry (231111)", marks: 100, credit: 4 },
+            { name: "Introduction to Literary Criticism (231113)", marks: 100, credit: 4 },
+            { name: "Introduction to Linguistics (231115)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Nineteenth Century Novel (241101)", marks: 100, credit: 4 },
+            { name: "Twentieth Century Poetry (241103)", marks: 100, credit: 4 },
+            { name: "Modern Drama (241105)", marks: 100, credit: 4 },
+            { name: "Twentieth Century Novel (241107)", marks: 100, credit: 4 },
+            { name: "American Poetry (241109)", marks: 100, credit: 4 },
+            { name: "American Literature: Fiction and Drama (241111)", marks: 100, credit: 4 },
+            { name: "Classics in Translation (241113)", marks: 100, credit: 4 },
+            { name: "Literary Criticism (From Victorian to Modern Age) (241115)", marks: 100, credit: 4 },
+            { name: "Continental Literature Or Approaches and Methods of ELT (241117)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (241118)", marks: 100, credit: 4 }
+          ]
+        },
+        "Environment Science": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introduction to Environmental Science (214401)", marks: 100, credit: 4 },
+            { name: "Fundamental of Chemistry (214403)", marks: 100, credit: 4 },
+            { name: "Fundamental of Earth Sciences (214405)", marks: 100, credit: 4 },
+            { name: "Fundamental of Biological Sciences (214407)", marks: 100, credit: 4 },
+            { name: "Mathematics and Statistics for Environmental Sciences (214409)", marks: 100, credit: 4 },
+            { name: "Laboratory and Field work on Environmental Sciences (214410)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Environmental Chemistry (224401)", marks: 100, credit: 4 },
+            { name: "Environmental Earth Sciences and Soil Sciences (224403)", marks: 100, credit: 4 },
+            { name: "Environmental Biology (224405)", marks: 100, credit: 4 },
+            { name: "Economics and Environmental Economics (224407)", marks: 100, credit: 4 },
+            { name: "Meteorology and Climate Process (224409)", marks: 100, credit: 4 },
+            { name: "Information Technology (224411)", marks: 100, credit: 4 },
+            { name: "Laboratory and Field work on Environmental Sciences (224412)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Integrated Coastal Zone and Floodplain Managements (234401)", marks: 100, credit: 4 },
+            { name: "Ecology and Biodiversity (234403)", marks: 100, credit: 4 },
+            { name: "Environmental and Social Impact Assessment (EIA and SIA) (234405)", marks: 100, credit: 4 },
+            { name: "Environmental Toxicology (234407)", marks: 100, credit: 4 },
+            { name: "Remote Sensing and GIS (234409)", marks: 100, credit: 4 },
+            { name: "Geography and Geology of the Bengal Basin (234411)", marks: 100, credit: 4 },
+            { name: "Hydrology and Water Resources (234413)", marks: 100, credit: 4 },
+            { name: "Laboratory and Field work on Environmental Sciences (234414)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Research Methodology (244401)", marks: 100, credit: 4 },
+            { name: "Climate Change (244403)", marks: 100, credit: 4 },
+            { name: "Environmental Hazards and Disaster Managements (244405)", marks: 100, credit: 4 },
+            { name: "Water Resources Management in Bangladesh (244407)", marks: 100, credit: 4 },
+            { name: "Waste Management (244409)", marks: 100, credit: 4 },
+            { name: "Environmental Laws, Protocols and Ethics (244411)", marks: 100, credit: 4 },
+            { name: "Instrumental Techniques in Environmental Analysis (244413)", marks: 100, credit: 4 },
+            { name: "Energy, Environment and Sustainable Development (244415)", marks: 100, credit: 4 },
+            { name: "Agriculture and Environment (244417)", marks: 100, credit: 4 },
+            { name: "Viva-voce (244418)", marks: 100, credit: 4 }
+          ]
+        },
+        "Finance and Banking": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Principles of Accounting (212401)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (212403)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (212405)", marks: 100, credit: 4 },
+            { name: "Principles of Management (212407)", marks: 100, credit: 4 },
+            { name: "Micro Economics (212409)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Business Statistics (222401)", marks: 100, credit: 4 },
+            { name: "Macro Economics (222403)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (222405)", marks: 100, credit: 4 },
+            { name: "Law and Practices of Banking and Insurance (222407)", marks: 100, credit: 4 },
+            { name: "Computer and Information Technology (222409)", marks: 100, credit: 4 },
+            { name: "Legal Aspects of Business (222411)", marks: 100, credit: 4 },
+            { name: "Business Communication and Report Writing (222413)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Portfolio Management (232401)", marks: 100, credit: 4 },
+            { name: "Financial Analysis & Control (232403)", marks: 100, credit: 4 },
+            { name: "Entrepreneurship (232405)", marks: 100, credit: 4 },
+            { name: "Management Accounting (232407)", marks: 100, credit: 4 },
+            { name: "Auditing (232409)", marks: 100, credit: 4 },
+            { name: "Islamic Banking (232411)", marks: 100, credit: 4 },
+            { name: "Marketing of Financial Service (232413)", marks: 100, credit: 4 },
+            { name: "Financial Management (232415)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "International Trade and Finance (242401)", marks: 100, credit: 4 },
+            { name: "Public Finance and Taxation (242403)", marks: 100, credit: 4 },
+            { name: "Financial Market and Institutions (242405)", marks: 100, credit: 4 },
+            { name: "Comparative Financial System (242407)", marks: 100, credit: 4 },
+            { name: "Human Resource Management (242409)", marks: 100, credit: 4 },
+            { name: "Business Research Methodology (242411)", marks: 100, credit: 4 },
+            { name: "SME and Micro Finance (242413)", marks: 100, credit: 4 },
+            { name: "E-Banking & E-Commerce (242415)", marks: 100, credit: 4 },
+            { name: "Central Banking (242417)", marks: 100, credit: 4 },
+            { name: "Viva-voce (242418)", marks: 100, credit: 4 }
+          ]
+        },
+        "Geography and Environment": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Chemistry-I or another non-major subject (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry Practical or another non-major subject's practical (212808)", marks: 50, credit: 2 },
+            { name: "Introduction to Geography and Environment (213201)", marks: 75, credit: 3 },
+            { name: "Introduction to Physical Geography (213203)", marks: 75, credit: 3 },
+            { name: "Introduction to Human Geography (213205)", marks: 75, credit: 3 },
+            { name: "Practical-I (213206)", marks: 75, credit: 3 },
+            { name: "Fundamentals of Mathematics or another non-major subject (213709)", marks: 100, credit: 4 },
+            { name: "Calculus-I or another non-major subject's practical (213711)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Botany-II (223007)", marks: 100, credit: 4 },
+            { name: "Botany Practical-II (223008)", marks: 50, credit: 2 },
+            { name: "Zoology-II (223107)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-II (223108)", marks: 50, credit: 2 },
+            { name: "Geomorphology (223201)", marks: 100, credit: 4 },
+            { name: "Climatology (223203)", marks: 100, credit: 4 },
+            { name: "Economic Geography (223205)", marks: 100, credit: 4 },
+            { name: "Practical-II (223206)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Environmental Geography (233201)", marks: 100, credit: 4 },
+            { name: "Soil and Biogeography (233203)", marks: 100, credit: 4 },
+            { name: "Geography of Bangladesh (233205)", marks: 100, credit: 4 },
+            { name: "World Regional Geography (233207)", marks: 100, credit: 4 },
+            { name: "Cultural Geography (233209)", marks: 100, credit: 4 },
+            { name: "Population Geography (233211)", marks: 100, credit: 4 },
+            { name: "Quantitative Geography (233213)", marks: 100, credit: 4 },
+            { name: "Practical-III (233214)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Geographical Thoughts and Concepts (243201)", marks: 100, credit: 4 },
+            { name: "Oceanography (243203)", marks: 100, credit: 4 },
+            { name: "Geography of Disasters (243205)", marks: 100, credit: 4 },
+            { name: "Political Geography (243207)", marks: 100, credit: 4 },
+            { name: "Agricultural Geography (243209)", marks: 100, credit: 4 },
+            { name: "Geography of South Asia (243211)", marks: 100, credit: 4 },
+            { name: "Urban Geography (243213)", marks: 100, credit: 4 },
+            { name: "Principles of Remote Sensing and GIS (243215)", marks: 100, credit: 4 },
+            { name: "Practical-IV (243216)", marks: 100, credit: 4 },
+            { name: "Viva-voce (243218)", marks: 100, credit: 4 }
+          ]
+        },
+        "History": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introduction to History (211503)", marks: 100, credit: 4 },
+            { name: "History of Bengal (from earliest times to 1204) (211505)", marks: 100, credit: 4 },
+            { name: "History of South Asia upto 1526 (211507)", marks: 100, credit: 4 },
+            { name: "Political and Cultural History of Islam upto 1258 (211509)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or Introduction to Social Work (212009)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "History of South Asia, 1526-1757 (221501)", marks: 100, credit: 4 },
+            { name: "History of Bengal, 1204-1765 (221503)", marks: 100, credit: 4 },
+            { name: "History of Ancient Civilization (221505)", marks: 100, credit: 4 },
+            { name: "History of Medieval Civilization (221507)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh Or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (222209)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "History of Bengal, 1765-1905 (231501)", marks: 100, credit: 4 },
+            { name: "History of South Asia, 1757-1857 (231503)", marks: 100, credit: 4 },
+            { name: "History of West Asia, 1560-1914 (231505)", marks: 100, credit: 4 },
+            { name: "History of United States, 1776-1860 (231507)", marks: 100, credit: 4 },
+            { name: "History of England, 1485-1945 (231509)", marks: 100, credit: 4 },
+            { name: "History of Africa Since Colonial Period (231511)", marks: 100, credit: 4 },
+            { name: "History of Europe, 1453-1815 (231513)", marks: 100, credit: 4 },
+            { name: "Far East and South-East Asia in Modern Times (231515)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "History of South Asia 1857-1947 (241501)", marks: 100, credit: 4 },
+            { name: "History of Bengal 1905-1947 (241503)", marks: 100, credit: 4 },
+            { name: "Constitutional History of India under British Colonial Rule (241505)", marks: 100, credit: 4 },
+            { name: "West Asia in Modern Times upto 1945 (241507)", marks: 100, credit: 4 },
+            { name: "History of Russia and Soviet Union upto 1945 (241509)", marks: 100, credit: 4 },
+            { name: "History of United States 1861-1945 (241511)", marks: 100, credit: 4 },
+            { name: "History of Europe 1815-1939 (241513)", marks: 100, credit: 4 },
+            { name: "Bangladesh: National Culture and Heritage (241515)", marks: 100, credit: 4 },
+            { name: "History of Resistance Movement and Subalterns (241517)", marks: 100, credit: 4 },
+            { name: "Viva-voce (241518)", marks: 100, credit: 4 }
+          ]
+        },
+        "Home Economics": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Philosophy and Purpose of Home Management (213501)", marks: 75, credit: 3 },
+            { name: "Maternal - Child Health and Early Childhood Education (213503)", marks: 75, credit: 3 },
+            { name: "Applied Art and Textile (213505)", marks: 75, credit: 3 },
+            { name: "Home Economics Practical (213506)", marks: 75, credit: 3 },
+            { name: "Introduction to Human Physiology (213507)", marks: 100, credit: 4 },
+            { name: "Practical (213508)", marks: 50, credit: 2 },
+            { name: "Elementary Biochemistry (213509)", marks: 100, credit: 4 },
+            { name: "Practical (213510)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Basic Nutrition and Food Security, Safety (223501)", marks: 100, credit: 4 },
+            { name: "Practical (223502)", marks: 100, credit: 4 },
+            { name: "Housing and Interior Decoration (223503)", marks: 100, credit: 4 },
+            { name: "Principles of Family Clothing (223505)", marks: 100, credit: 4 },
+            { name: "Household Physics (223507)", marks: 100, credit: 4 },
+            { name: "Household Physics (Practical) (223508)", marks: 50, credit: 2 },
+            { name: "Developmental Psychology (223509)", marks: 100, credit: 4 },
+            { name: "Developmental Psychology (Practical) (223510)", marks: 50, credit: 2 }
+          ],
+          3: [
+            { name: "Meal Management (233501)", marks: 100, credit: 4 },
+            { name: "Child Behaviour and Guidance (233503)", marks: 100, credit: 4 },
+            { name: "History Art Culture of Bangladesh (233505)", marks: 100, credit: 4 },
+            { name: "Textile Design and Weaving (233507)", marks: 100, credit: 4 },
+            { name: "Human Nutrition and Dietetics (233509)", marks: 100, credit: 4 },
+            { name: "Environment, Ecology and Household Equipments (233511)", marks: 100, credit: 4 },
+            { name: "Family and Child Welfare in Bangladesh (233513)", marks: 100, credit: 4 },
+            { name: "Practical (233514)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Food Science and Technology (243501)", marks: 100, credit: 4 },
+            { name: "Counselling in Family (243503)", marks: 100, credit: 4 },
+            { name: "Family Resource Management (243505)", marks: 100, credit: 4 },
+            { name: "Textile Manufacturing and Merchandising (243507)", marks: 100, credit: 4 },
+            { name: "Community Nutrition and Public Health (243509)", marks: 100, credit: 4 },
+            { name: "The Child with Special Needs (243511)", marks: 100, credit: 4 },
+            { name: "Art and Craft: Income Generating Sources for Women (243513)", marks: 100, credit: 4 },
+            { name: "Home Economics Education (243515)", marks: 100, credit: 4 },
+            { name: "Practical (243516)", marks: 100, credit: 4 },
+            { name: "Viva-voce (243518)", marks: 100, credit: 4 }
+          ]
+        },
+        "Islamic History and Culture": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "History of the Muslims (570-750, Prophet Muhammad (sm)) (211601)", marks: 100, credit: 4 },
+            { name: "History of The Muslims (750-1258, The Abbasids) (211603)", marks: 100, credit: 4 },
+            { name: "History of The Muslims in Spain (710-1492) (211605)", marks: 100, credit: 4 },
+            { name: "History of The Muslim Rule in Syria, Egypt and North Africa (211607)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or Introduction to Social Work (212009)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "History of the Muslims in India (upto 1526) (221601)", marks: 100, credit: 4 },
+            { name: "History of the Muslims in India (1526-1858) (221603)", marks: 100, credit: 4 },
+            { name: "History of Ancient Bengal (upto 1204) (221605)", marks: 100, credit: 4 },
+            { name: "History of Muslim rule in Bengal (1204-1757) (221607)", marks: 100, credit: 4 },
+            { name: "Political Organization and Political System of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh Or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "History of the Muslims in Persia and Central Asia (231601)", marks: 100, credit: 4 },
+            { name: "History of the Ottomans (upto 1924) (231603)", marks: 100, credit: 4 },
+            { name: "History of Bengal (1757-1947) (231605)", marks: 100, credit: 4 },
+            { name: "History of Modern Europe (Since 1789) (231607)", marks: 100, credit: 4 },
+            { name: "Muslim Minorities in the Contemporary World (231609)", marks: 100, credit: 4 },
+            { name: "History of Muslim Administration (570-1258) (231611)", marks: 100, credit: 4 },
+            { name: "History of World Civilizations (231613)", marks: 100, credit: 4 },
+            { name: "Development of Religious Principles, Institutions, Literature (231615)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Muslim Historiography (Khilafat; Sultanat and Mughal India) (241601)", marks: 100, credit: 4 },
+            { name: "Development of Philosophy and Sects in Islam (241603)", marks: 100, credit: 4 },
+            { name: "Development of Muslim Art and Painting (241605)", marks: 100, credit: 4 },
+            { name: "Development of Muslim Architecture and Archeology (241607)", marks: 100, credit: 4 },
+            { name: "History of Muslim Administration in India (241609)", marks: 100, credit: 4 },
+            { name: "Economic History of Islam (241611)", marks: 100, credit: 4 },
+            { name: "History of the Muslims of Southeast Asia (upto 1824) (241613)", marks: 100, credit: 4 },
+            { name: "History of the Modern Muslim States (241615)", marks: 100, credit: 4 },
+            { name: "Political History of Bangladesh since 1971 (241617)", marks: 100, credit: 4 },
+            { name: "Viva-voce (241618)", marks: 100, credit: 4 }
+          ]
+        },
+        "Islamic Studies": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Quranic Studies (211801)", marks: 100, credit: 4 },
+            { name: "Introduction to Islam (211803)", marks: 100, credit: 4 },
+            { name: "Introduction to Islamic Dawah (211805)", marks: 100, credit: 4 },
+            { name: "Al-Kalam (211807)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology Or Introduction to Social Work (212009)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Introductory Knowledge of Quran (221801)", marks: 100, credit: 4 },
+            { name: "Study of Al-Hadith (221803)", marks: 100, credit: 4 },
+            { name: "Al-Sirat al-Nabawiyya (221805)", marks: 100, credit: 4 },
+            { name: "Social System and Family Welfare in Islam (221807)", marks: 100, credit: 4 },
+            { name: "Political Organization and Political System of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh Or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Study of al-Tafsir (231801)", marks: 100, credit: 4 },
+            { name: "Principles and History of Tafsir Literature (231803)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy and Philosophers (231805)", marks: 100, credit: 4 },
+            { name: "Sufism and some Prominent Sufis and their Contribution (231807)", marks: 100, credit: 4 },
+            { name: "Economic System in Islam (231809)", marks: 100, credit: 4 },
+            { name: "Study of Islamic Law, Personal Law and Law of Inheritance (231811)", marks: 100, credit: 4 },
+            { name: "Ethics and Values in Islam (231813)", marks: 100, credit: 4 },
+            { name: "History of Muslim World (231815)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Sayings of the Holy Prophet (SM.) In the Practical Life (241801)", marks: 100, credit: 4 },
+            { name: "Principles and History of Hadith Literature (241803)", marks: 100, credit: 4 },
+            { name: "Principles and History of Islamic Jurisprudence (241805)", marks: 100, credit: 4 },
+            { name: "Political System in Islam (241807)", marks: 100, credit: 4 },
+            { name: "Study of Major Religions of the World (241809)", marks: 100, credit: 4 },
+            { name: "Banking and Insurance in Islam (241811)", marks: 100, credit: 4 },
+            { name: "Muslims' Contribution to Science & Technology (241813)", marks: 100, credit: 4 },
+            { name: "Islamic Civilization (241815)", marks: 100, credit: 4 },
+            { name: "Human Rights in Islam (241817)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (241818)", marks: 100, credit: 4 }
+          ]
+        },
+        "Library and Information Science (LIS)": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology or Introduction to Social Work (212009)", marks: 100, credit: 4 },
+            { name: "Foundations of Library and Information Science (213801)", marks: 100, credit: 4 },
+            { name: "Basics of Classification and Cataloguing (213803)", marks: 100, credit: 4 },
+            { name: "Introduction to Computer and Communication Technologies (213805)", marks: 100, credit: 4 },
+            { name: "Management of Library and Information Centre (213807)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Political Organization and The Political System of UK and USA (221909)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh Or Bangladesh Society and Culture (222009)", marks: 100, credit: 4 },
+            { name: "Records and Archives Management (223801)", marks: 100, credit: 4 },
+            { name: "Information Sources and Services (223803)", marks: 100, credit: 4 },
+            { name: "Information Resources Development (223805)", marks: 100, credit: 4 },
+            { name: "Information Resource Sharing (223807)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Information Networking and Resource Sharing (233801)", marks: 100, credit: 4 },
+            { name: "Database Design and Application (233803)", marks: 100, credit: 4 },
+            { name: "Documentation (233805)", marks: 100, credit: 4 },
+            { name: "International and Comparative Librarianship (233807)", marks: 100, credit: 4 },
+            { name: "Research Methodology and User Studies (233809)", marks: 100, credit: 4 },
+            { name: "Automation of Library and Information Centres (233811)", marks: 100, credit: 4 },
+            { name: "Indexing and Abstracting (233813)", marks: 100, credit: 4 },
+            { name: "Information and Communication (233815)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Organization of Knowledge (Classification Theory) (243801)", marks: 100, credit: 4 },
+            { name: "Organization of Knowledge (Cataloguing Theory) (243803)", marks: 100, credit: 4 },
+            { name: "Systems Analysis and Design (243805)", marks: 100, credit: 4 },
+            { name: "New Technologies Current Trends in Information Systems (243807)", marks: 100, credit: 4 },
+            { name: "Information Production Marketing and Public Relation (243809)", marks: 100, credit: 4 },
+            { name: "Information Retrieval Techniques (243811)", marks: 100, credit: 4 },
+            { name: "Advanced Bibliography (243813)", marks: 100, credit: 4 },
+            { name: "Organization of Knowledge (Classification Practical) (243814)", marks: 75, credit: 3 },
+            { name: "Organization of Knowledge (Cataloguing Practical) (243816)", marks: 75, credit: 3 },
+            { name: "Computer Applications in Libraries (Practical) (243818)", marks: 50, credit: 2 }
+          ]
+        },
+        "Management": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (212601)", marks: 100, credit: 4 },
+            { name: "Principles of Management (212603)", marks: 100, credit: 4 },
+            { name: "Principles of Accounting (212605)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (212607)", marks: 100, credit: 4 },
+            { name: "Micro-Economics (212609)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Human Resource Management (222601)", marks: 100, credit: 4 },
+            { name: "Business Communication (In English) (222603)", marks: 100, credit: 4 },
+            { name: "Legal Environment of Business (222605)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (222607)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (222609)", marks: 100, credit: 4 },
+            { name: "Computer and Information Technology (222611)", marks: 100, credit: 4 },
+            { name: "Macro Economics (222613)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Operations Management (232601)", marks: 100, credit: 4 },
+            { name: "Business Statistics (In English) (232603)", marks: 100, credit: 4 },
+            { name: "Organizational Behavior (232605)", marks: 100, credit: 4 },
+            { name: "Taxation in Bangladesh (232607)", marks: 100, credit: 4 },
+            { name: "Insurance & Risk Management (232609)", marks: 100, credit: 4 },
+            { name: "Company Law (232611)", marks: 100, credit: 4 },
+            { name: "Management Accounting (In English) (232613)", marks: 100, credit: 4 },
+            { name: "Marketing Management (232615)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Bank Management (242601)", marks: 100, credit: 4 },
+            { name: "Financial Management (In English) (242603)", marks: 100, credit: 4 },
+            { name: "Supply Chain Management (242605)", marks: 100, credit: 4 },
+            { name: "Industrial Relations (242607)", marks: 100, credit: 4 },
+            { name: "Project Management (242609)", marks: 100, credit: 4 },
+            { name: "International Trade (242611)", marks: 100, credit: 4 },
+            { name: "Investment Management (242613)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (242615)", marks: 100, credit: 4 },
+            { name: "Entrepreneurship (242617)", marks: 100, credit: 4 },
+            { name: "Viva-voce (242618)", marks: 100, credit: 4 }
+          ]
+        },
+        "Marketing": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (212301)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing-I (212303)", marks: 100, credit: 4 },
+            { name: "Financial Accounting (212305)", marks: 100, credit: 4 },
+            { name: "Principles of Management (212307)", marks: 100, credit: 4 },
+            { name: "Introduction to Computer (212309)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Business Communication (222301)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Finance (222303)", marks: 100, credit: 4 },
+            { name: "Business Statistics-I (222305)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (222307)", marks: 100, credit: 4 },
+            { name: "Insurance and Risk Management (222309)", marks: 100, credit: 4 },
+            { name: "Micro Economics (222311)", marks: 100, credit: 4 },
+            { name: "Agricultural Marketing (222313)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Principles of Marketing-II (232301)", marks: 100, credit: 4 },
+            { name: "Organizational Behavior (232303)", marks: 100, credit: 4 },
+            { name: "Financial Management (232305)", marks: 100, credit: 4 },
+            { name: "Business Statistics-II (232307)", marks: 100, credit: 4 },
+            { name: "Advertising & Promotion (232309)", marks: 100, credit: 4 },
+            { name: "Legal Aspects of Marketing (232311)", marks: 100, credit: 4 },
+            { name: "Macro Economics (232313)", marks: 100, credit: 4 },
+            { name: "Taxation in Bangladesh (232315)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Marketing Management (242301)", marks: 100, credit: 4 },
+            { name: "Human Resource Management (242303)", marks: 100, credit: 4 },
+            { name: "International Business (242305)", marks: 100, credit: 4 },
+            { name: "Consumer Behavior (242307)", marks: 100, credit: 4 },
+            { name: "Sales Management (242309)", marks: 100, credit: 4 },
+            { name: "Brand Management (242311)", marks: 100, credit: 4 },
+            { name: "Entrepreneurship Development (242313)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economics (242315)", marks: 100, credit: 4 },
+            { name: "Marketing Research (242317)", marks: 100, credit: 4 },
+            { name: "Viva-voce (242318)", marks: 100, credit: 4 }
+          ]
+        },
+        "Mathematics": {
+          1: [
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Physics-I (Mechanics, Properties of Matter, Waves & Optics) (212707)", marks: 100, credit: 4 },
+            { name: "Physics-II (Heat, Thermodynamics and Radiation) (212709)", marks: 50, credit: 2 },
+            { name: "Chemistry-I or another non-major subject (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical or another non-major subject's practical (212808)", marks: 50, credit: 2 },
+            { name: "Fundamentals of Mathematics (213701)", marks: 75, credit: 3 },
+            { name: "Calculus-I (213703)", marks: 75, credit: 3 },
+            { name: "Linear Algebra (213705)", marks: 75, credit: 3 },
+            { name: "Analytic and Vector Geometry (213707)", marks: 75, credit: 3 }
+          ],
+          2: [
+            { name: "Physics-III (Electricity and Modern Physics) (222707)", marks: 100, credit: 4 },
+            { name: "Physics-IV (Physics Practical) (222708)", marks: 50, credit: 2 },
+            { name: "General Chemistry-II (222807)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (222809)", marks: 50, credit: 2 },
+            { name: "Calculus-II (223701)", marks: 100, credit: 4 },
+            { name: "Ordinary Differential Equations (223703)", marks: 100, credit: 4 },
+            { name: "Computer Programming (Fortran) (223705)", marks: 100, credit: 4 },
+            { name: "Math Lab (Practical) (223706)", marks: 100, credit: 4 }
+          ],
+          3: [
+            { name: "Abstract Algebra (233701)", marks: 100, credit: 4 },
+            { name: "Real Analysis (233703)", marks: 100, credit: 4 },
+            { name: "Numerical Analysis (233705)", marks: 100, credit: 4 },
+            { name: "Complex Analysis (233707)", marks: 100, credit: 4 },
+            { name: "Differential Geometry (233709)", marks: 100, credit: 4 },
+            { name: "Mechanics (233711)", marks: 100, credit: 4 },
+            { name: "Linear Programming (233713)", marks: 100, credit: 4 },
+            { name: "Math Lab (Practical) (233714)", marks: 100, credit: 4 }
+          ],
+          4: [
+            { name: "Theory of Numbers (243701)", marks: 100, credit: 4 },
+            { name: "Topology & Functional Analysis (243703)", marks: 100, credit: 4 },
+            { name: "Methods of Applied Mathematics (243705)", marks: 100, credit: 4 },
+            { name: "Tensor Analysis (243707)", marks: 100, credit: 4 },
+            { name: "Partial Differential Equations (243709)", marks: 100, credit: 4 },
+            { name: "Hydrodynamics (243711)", marks: 100, credit: 4 },
+            { name: "Discrete Mathematics (243713)", marks: 100, credit: 4 },
+            { name: "Mathematical Modeling in Biology (243715)", marks: 100, credit: 4 },
+            { name: "Math Lab (Practical) (243716)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (243718)", marks: 100, credit: 4 }
+          ]
+        },
+        "Music": {
+          1: [
+            { name: "History of Bengali Music and Its Evolution (214501)", marks: 100, credit: 4 },
+            { name: "Rabindranath, Nazrul and Folk Music Theory (214503)", marks: 100, credit: 4 },
+            { name: "Combined Practical-I (214504)", marks: 100, credit: 4 },
+            { name: "Sargamgeet, Tala and Voice Training (214506)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ]
+        },
+        "Music (Tabla)": {
+          1: [
+            { name: "History of Bengali Music and Its Evolution (214501)", marks: 100, credit: 4 },
+            { name: "Rabindranath, Nazrul and Folk Music Theory (214503)", marks: 100, credit: 4 },
+            { name: "Combined Practical (214504/214506)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 },
+            { name: "Information Communication and Technology (219903)", marks: 75, credit: 3 }
+          ]
+        },
+        "Pali": {
+          1: [
+            { name: "Life and Teaching of Gautam Buddha (211401)", marks: 100, credit: 4 },
+            { name: "Introduction to Pali Grammar and Translation (211433)", marks: 100, credit: 4 },
+            { name: "History of Pali Language and Literature (211405)", marks: 100, credit: 4 },
+            { name: "Pali Poetical Texts and Translation (211407)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ]
+        },
+        "Philosophy": {
+          1: [
+            { name: "Problems of Philosophy (211701)", marks: 100, credit: 4 },
+            { name: "History of Western Philosophy: Ancient and Medieval (211703)", marks: 100, credit: 4 },
+            { name: "General Ethics (211705)", marks: 100, credit: 4 },
+            { name: "Psychology (211707)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "History of Western Philosophy (Modern) (221701)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy (221703)", marks: 100, credit: 4 },
+            { name: "Indian Philosophy: Atheistic School (221705)", marks: 100, credit: 4 },
+            { name: "General Logic (221707)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh (222009)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (222209)", marks: 100, credit: 4 }
+          ]
+        },
+        "Physics": {
+          1: [
+            { name: "Mechanics (212701)", marks: 100, credit: 4 },
+            { name: "Properties of Matter, Waves & Oscillations (212703)", marks: 100, credit: 4 },
+            { name: "Heat, Thermodynamics and Radiation (212705)", marks: 100, credit: 4 },
+            { name: "Practical-I (212706)", marks: 100, credit: 4 },
+            { name: "Foundations of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Electricity and Magnetism (222701)", marks: 100, credit: 4 },
+            { name: "Geometrical and Physical Optics (222703)", marks: 100, credit: 4 },
+            { name: "Classical Mechanics (222705)", marks: 100, credit: 4 },
+            { name: "Physics Practical-II (222706)", marks: 100, credit: 4 },
+            { name: "Calculus-II and Ordinary Differential Equations (223707)", marks: 100, credit: 4 },
+            { name: "General Chemistry-II (222807)", marks: 100, credit: 4 }
+          ]
+        },
+        "Political Science": {
+          1: [
+            { name: "Political Institutions and Organizations (211901)", marks: 100, credit: 4 },
+            { name: "Ancient and Medieval Political Thought (211903)", marks: 100, credit: 4 },
+            { name: "Government and Politics in South Asia (211905)", marks: 100, credit: 4 },
+            { name: "Introduction to Public Administration (211907)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Political and Constitutional Development in British India (221901)", marks: 100, credit: 4 },
+            { name: "Oriental Political Thought (221903)", marks: 100, credit: 4 },
+            { name: "Geopolitics and Bangladesh (221905)", marks: 100, credit: 4 },
+            { name: "International Politics (221907)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh (222009)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (222209)", marks: 100, credit: 4 }
+          ]
+        },
+        "Psychology": {
+          1: [
+            { name: "Introduction to Psychology (213401)", marks: 100, credit: 4 },
+            { name: "Experimental Psychology (213403)", marks: 100, credit: 4 },
+            { name: "Statistics in Psychology I (213405)", marks: 100, credit: 4 },
+            { name: "Practical: Introduction to Psychology (213406)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Child and Adolescent Psychology (223401)", marks: 100, credit: 4 },
+            { name: "Psychological Test and Measurement (223403)", marks: 100, credit: 4 },
+            { name: "Social Psychology (223405)", marks: 100, credit: 4 },
+            { name: "Practical: Experimentation (223406)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh (222009)", marks: 100, credit: 4 }
+          ]
+        },
+        "Sanskrit": {
+          1: [
+            { name: "History of Sanskrit Literature (211301)", marks: 100, credit: 4 },
+            { name: "Sanskrit Language and Grammar-1 (211303)", marks: 100, credit: 4 },
+            { name: "History of Vedic Literature (211305)", marks: 100, credit: 4 },
+            { name: "Sanskrit Story Literature (211307)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Sanskrit Language and Grammar-2 (221301)", marks: 100, credit: 4 },
+            { name: "Sanskrit Poetry (221303)", marks: 100, credit: 4 },
+            { name: "Sanskrit Prose (221305)", marks: 100, credit: 4 },
+            { name: "Sanskrit Poetics (221307)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh (222009)", marks: 100, credit: 4 }
+          ]
+        },
+        "Social Work": {
+          1: [
+            { name: "Induction of Social Work (212101)", marks: 100, credit: 4 },
+            { name: "Bangladesh Studies: Society, Governance and Politics (212103)", marks: 100, credit: 4 },
+            { name: "History and Philosophy of Social Welfare (212105)", marks: 100, credit: 4 },
+            { name: "Social Problem Analysis and Interventions (212107)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Mental Health and Psychiatric Social Work (222101)", marks: 100, credit: 4 },
+            { name: "Social Policy Analysis and Planning (222103)", marks: 100, credit: 4 },
+            { name: "Gender Studies and Social Development (222105)", marks: 100, credit: 4 },
+            { name: "Green Social Work and Climate Justice (222107)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Economics (222209)", marks: 100, credit: 4 }
+          ]
+        },
+        "Sociology": {
+          1: [
+            { name: "Introduction to Sociology (212001)", marks: 100, credit: 4 },
+            { name: "Social History and World Civilization (212003)", marks: 100, credit: 4 },
+            { name: "Sociology of Marriage and Family (212005)", marks: 100, credit: 4 },
+            { name: "Social Problem and Issues (212007)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Sociology of Gender (222001)", marks: 100, credit: 4 },
+            { name: "Rural Sociology (222003)", marks: 100, credit: 4 },
+            { name: "Social Statistics (222005)", marks: 100, credit: 4 },
+            { name: "Research Methodology (222007)", marks: 100, credit: 4 },
+            { name: "Social Psychology (222009)", marks: 100, credit: 4 }
+          ]
+        },
+        "Soil Science": {
+          1: [
+            { name: "Introductory Soils-I (213301)", marks: 100, credit: 4 },
+            { name: "Introductory Soils-II (213303)", marks: 100, credit: 4 },
+            { name: "Introduction to Environmental Science (213305)", marks: 100, credit: 4 },
+            { name: "Soil Science Practical (213306)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Soil Physics-I (223301)", marks: 100, credit: 4 },
+            { name: "General Microbiology (223303)", marks: 100, credit: 4 },
+            { name: "Soil Mineralogy and Colloids (223305)", marks: 100, credit: 4 },
+            { name: "Soil Science Practical (223306)", marks: 100, credit: 4 },
+            { name: "Chemistry-II (222807)", marks: 100, credit: 4 }
+          ]
+        },
+        "Statistics": {
+          1: [
+            { name: "Introduction to Statistics (213601)", marks: 100, credit: 4 },
+            { name: "Elementary Probability (213603)", marks: 100, credit: 4 },
+            { name: "Linear Algebra (213605)", marks: 100, credit: 4 },
+            { name: "Lab 1: Introduction to Statistics (213606)", marks: 50, credit: 2 },
+            { name: "Foundations of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Probability Distribution (223601)", marks: 100, credit: 4 },
+            { name: "Sampling Technique (223603)", marks: 100, credit: 4 },
+            { name: "Mathematical Methods (223605)", marks: 100, credit: 4 },
+            { name: "Lab-3 & Lab-4 (223606)", marks: 100, credit: 4 },
+            { name: "Calculus-II and Ordinary Differential Equations (223707)", marks: 100, credit: 4 }
+          ]
+        },
+        "Zoology": {
+          1: [
+            { name: "Introduction to Zoology (213101)", marks: 100, credit: 4 },
+            { name: "Animal Diversity-I: Protozoa and Non-chordates (213103)", marks: 100, credit: 4 },
+            { name: "Ecology (213105)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-I (213106)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "History of the Emergence of Independent Bangladesh (211501)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Animal Diversity-II: Lower Chordates and Chordates (223101)", marks: 100, credit: 4 },
+            { name: "Comparative Anatomy (223103)", marks: 100, credit: 4 },
+            { name: "Environmental Biology (223105)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-II (223106)", marks: 100, credit: 4 },
+            { name: "General Chemistry-II (222807)", marks: 100, credit: 4 }
+          ]
+        }
+      },
+      new: {
+        "Accounting": {
+          1: [
+            { name: "Principles of Accounting (In English) (212501)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (212503)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (212505)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (In English) (212507)", marks: 100, credit: 4 },
+            { name: "Principles of Management (212509)", marks: 100, credit: 4 },
+            { name: "Microeconomics (212511)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Intermediate Accounting (In English) (8222551)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Taxation (8222553)", marks: 100, credit: 4 },
+            { name: "Business Laws and Ethics (8222555)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (In English) (8222557)", marks: 100, credit: 4 },
+            { name: "Business Communication (In English) (8222559)", marks: 100, credit: 4 },
+            { name: "Macroeconomics (8222561)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (ICT Theory) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Accounting) (8222564)", marks: 50, credit: 2 }
+          ]
+        },
+        "Anthropology": {
+          1: [
+            { name: "Introduction to Anthropology (214001)", marks: 100, credit: 4 },
+            { name: "Kinship (214003)", marks: 100, credit: 4 },
+            { name: "Introduction to Biological Anthropology and Archeology (214005)", marks: 100, credit: 4 },
+            { name: "Other Culture (214007)", marks: 100, credit: 4 },
+            { name: "Introduction to Political Science (211909)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Early Anthropological Theory (8224051)", marks: 100, credit: 4 },
+            { name: "Research Methodology - I (8224053)", marks: 100, credit: 4 },
+            { name: "Economic Anthropology (8224055)", marks: 100, credit: 4 },
+            { name: "European Social History and Culture (8224057)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh (8222059)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (8222259)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva (Anthropology) (8224060)", marks: 50, credit: 2 }
+          ]
+        },
+        "Arabic": {
+          1: [
+            { name: "Study of Al-Quran and Al-Hadith (211201)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (500-750) AD (211203)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-I (211205)", marks: 100, credit: 4 },
+            { name: "Arabic Grammar (Sarf) (211207)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy (211711)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture, and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Classic Poetry (8221251)", marks: 100, credit: 4 },
+            { name: "Communicative Arabic-II (8221253)", marks: 100, credit: 4 },
+            { name: "Arabic Grammar (Nahu) (8221255)", marks: 100, credit: 4 },
+            { name: "History of Arabic Literature (750-1258) AD (8221257)", marks: 100, credit: 4 },
+            { name: "Islamic Ideology (8221259)", marks: 100, credit: 4 },
+            { name: "Political Organization & Political System of UK & USA (8221959)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Lab: Applied Information and Communication Technology (Applied ICT) (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Arabic) (8221262)", marks: 50, credit: 2 }
+          ]
+        },
+        "Bangla": {
+          1: [
+            { name: "History and Culture of Bangladesh and Bengalies (From Ancients to 2000 AD) (211001)", marks: 100, credit: 4 },
+            { name: "History of Bangla Language and Functional Bangla (211003)", marks: 100, credit: 4 },
+            { name: "Bangla Poetry - 1 (211005)", marks: 100, credit: 4 },
+            { name: "Bangla Novel - 1 (211007)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology OR Introduction to Social Work OR Introduction to Political Science (212009/212109/211909)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture & History (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (ICT) (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "History of Bangla Literature (650-1800) (8221051)", marks: 100, credit: 4 },
+            { name: "Poetry of Medieval Period (8221053)", marks: 100, credit: 4 },
+            { name: "Literary Forms, Literary Principles (Theory of Rasa), Ornamentation and Rhythm (8221055)", marks: 100, credit: 4 },
+            { name: "Modern Bangla Drama (8221057)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh OR Social Work Practice (8222059/8222159)", marks: 100, credit: 4 },
+            { name: "Political Organization and Political System of UK and USA (8221959)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Bangla) (8221060)", marks: 50, credit: 2 }
+          ]
+        },
+        "Biochemistry and Molecular Biology": {
+          1: [
+            { name: "Introductory Biochemistry (212901)", marks: 100, credit: 4 },
+            { name: "Biophysical Chemistry (212903)", marks: 100, credit: 4 },
+            { name: "Bioorganic Chemistry (212905)", marks: 100, credit: 4 },
+            { name: "Biochemistry Lab-I (212906)", marks: 100, credit: 4 },
+            { name: "Botany-I (213007)", marks: 100, credit: 4 },
+            { name: "Botany Lab-I (213008)", marks: 50, credit: 2 },
+            { name: "Zoology-I (213107)", marks: 100, credit: 4 },
+            { name: "Zoology Lab-I (213108)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Enzymes & Bioenergetics (8222951)", marks: 100, credit: 4 },
+            { name: "Carbohydrate Metabolism (8222953)", marks: 100, credit: 4 },
+            { name: "Molecular Biology-I (8222955)", marks: 100, credit: 4 },
+            { name: "Biochemistry Lab-II (8222958)", marks: 100, credit: 4 },
+            { name: "Botany-II (8223057)", marks: 100, credit: 4 },
+            { name: "Botany Lab-II (8223058)", marks: 50, credit: 2 },
+            { name: "Zoology-II (8223157)", marks: 100, credit: 4 },
+            { name: "Zoology Lab-II (8223158)", marks: 50, credit: 2 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: (Applied ICT) (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (Biochemistry and Molecular Biology) (8222960)", marks: 50, credit: 2 }
+          ]
+        },
+        "Botany": {
+          1: [
+            { name: "Microbiology (213001)", marks: 100, credit: 4 },
+            { name: "Mycology (213003)", marks: 100, credit: 4 },
+            { name: "Phycology (213005)", marks: 100, credit: 4 },
+            { name: "Practical-I (Microbiology, Mycology and Phycology) (213006)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "Zoology-I (213107)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-I (213108)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Higher Cryptogams (8223051)", marks: 100, credit: 4 },
+            { name: "Gymnosperm and Palaeobotany, Palynology (8223053)", marks: 100, credit: 4 },
+            { name: "Taxonomy of Angiosperms (8223055)", marks: 100, credit: 4 },
+            { name: "Practical-II (Higher Cryptogams, Gymnosperm and Palaeobotany, Palynology, Taxonomy of Angiosperms) (8223056)", marks: 100, credit: 4 },
+            { name: "Zoology-II (Chordates, Evolutionary and Applied Zoology) (8223157)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-II (Chordates) (8223158)", marks: 50, credit: 2 },
+            { name: "Environmental Chemistry (8222861)", marks: 50, credit: 2 },
+            { name: "General Chemistry-II OR Social Work Practice OR Sociology of Bangladesh OR Geography of Landforms (8222859/8222159/8222059/8223257)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Botany) (8223058)", marks: 50, credit: 2 }
+          ]
+        },
+        "Chemistry": {
+          1: [
+            { name: "Physical Chemistry-I (212801)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Organic Chemistry (212803)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Inorganic Chemistry (212805)", marks: 100, credit: 4 },
+            { name: "Chemistry Practical - I & II (212806)", marks: 100, credit: 4 },
+            { name: "Foundations of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "Calculus-I (213711)", marks: 50, credit: 2 },
+            { name: "Physics-I (Mechanics, Properties of Matter, Waves and Optics) (212707)", marks: 100, credit: 4 },
+            { name: "Physics-II (Heat, Thermodynamics and Radiation) (212709)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Physical Chemistry-II (8222851)", marks: 100, credit: 4 },
+            { name: "Organic Chemistry (8222853)", marks: 100, credit: 4 },
+            { name: "Chemistry of the Representative Elements & Its applications (8222855)", marks: 100, credit: 4 },
+            { name: "Quantitative Inorganic Analysis (Practical) (8222856)", marks: 100, credit: 4 },
+            { name: "Calculus II and Ordinary Differential Equations (8223757)", marks: 100, credit: 4 },
+            { name: "Math Lab (Mathematica) (8223758)", marks: 50, credit: 2 },
+            { name: "Physics-III (Electricity and Modern Physics) (8222757)", marks: 100, credit: 4 },
+            { name: "Physics-IV (Physics Practical) (8222758)", marks: 50, credit: 2 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Chemistry) (8222858)", marks: 50, credit: 2 }
+          ]
+        },
+        "Economics": {
+          1: [
+            { name: "Microeconomics-I (SC) (212201)", marks: 100, credit: 4 },
+            { name: "Macroeconomics-I (SC) (212203)", marks: 100, credit: 4 },
+            { name: "Mathematics for Economist-I (SC) (212205)", marks: 100, credit: 4 },
+            { name: "Statistics for Economist-I (SC) (212207)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (SSAEC) OR Introduction to Social Work (SSAEC) (212009/212109)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (ICT) (219903)", marks: 75, credit: 3 },
+            { name: "Lab-Information and Communication Technology (ICT) (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Agricultural and Rural Economics (8222251)", marks: 100, credit: 4 },
+            { name: "Development Economics (8222253)", marks: 100, credit: 4 },
+            { name: "Mathematics-II (8222255)", marks: 100, credit: 4 },
+            { name: "Statistics-II (8222257)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Political Science (8221969)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh OR Bangladesh Society and Culture (8222059/8222263)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Economics) (8222266)", marks: 50, credit: 2 }
+          ]
+        },
+        "English": {
+          2: [
+            { name: "Introduction to Drama (8221151)", marks: 100, credit: 4 },
+            { name: "Romantic Poetry (8221153)", marks: 100, credit: 4 },
+            { name: "History of English Literature (8221155)", marks: 100, credit: 4 },
+            { name: "Postcolonial Literature (8221157)", marks: 100, credit: 4 },
+            { name: "Social Work Practice (8222159)", marks: 100, credit: 4 },
+            { name: "Economy of Bangladesh (8222259)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (English) (8221162)", marks: 50, credit: 2 }
+          ]
+        },
+        "Environment Science": {
+          1: [
+            { name: "Introduction to Environmental science (214401)", marks: 100, credit: 4 },
+            { name: "Fundamental of Earth Sciences (214403)", marks: 100, credit: 4 },
+            { name: "Fundamental of Biotic Environment (214405)", marks: 100, credit: 4 },
+            { name: "Laboratory and Field Work on Environmental Sciences-I (214406)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Environmental Earth and Soil Science (8224451)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (8224453)", marks: 100, credit: 4 },
+            { name: "Environmental Biology (8224455)", marks: 100, credit: 4 },
+            { name: "Atmospheric Science (8224457)", marks: 100, credit: 4 },
+            { name: "Laboratory and Field Work on Environmental Sciences (8224460)", marks: 100, credit: 4 },
+            { name: "Environment and Economics (8224456)", marks: 100, credit: 4 },
+            { name: "Environmental Biochemistry (8224457)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Environmental Science) (8224464)", marks: 50, credit: 2 }
+          ]
+        },
+        "Finance and Banking": {
+          2: [
+            { name: "Fundamentals of Banking (8222451)", marks: 100, credit: 4 },
+            { name: "Financial Management (8222453)", marks: 100, credit: 4 },
+            { name: "Macroeconomics (8222455)", marks: 100, credit: 4 },
+            { name: "Business Law (8222457)", marks: 100, credit: 4 },
+            { name: "Principles of Management (8222459)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (8222461)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva-Voce (Finance and Banking) (8222462)", marks: 50, credit: 2 }
+          ]
+        },
+        "Geography and Environment": {
+          1: [
+            { name: "Introduction to Geography and Environment (213201)", marks: 100, credit: 4 },
+            { name: "Introduction to Physical Geography and Environment (213203)", marks: 100, credit: 4 },
+            { name: "Introduction to Human Geography and Environment (213205)", marks: 100, credit: 4 },
+            { name: "Practical-I (213206)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 }
+          ],
+          2: [
+            { name: "Geomorphology (8223251)", marks: 100, credit: 4 },
+            { name: "Climatology (8223253)", marks: 100, credit: 4 },
+            { name: "Economic Geography (8223255)", marks: 100, credit: 4 },
+            { name: "Practical-II (8223256)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Geography and Environment) (8223258)", marks: 50, credit: 2 },
+            { name: "General Chemistry-II (8222859)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (8222861)", marks: 50, credit: 2 }
+          ]
+        },
+        "History": {
+          1: [
+            { name: "Introduction to History and Historiography (211503)", marks: 100, credit: 4 },
+            { name: "History of Bengal (from earliest time to 1204) (211505)", marks: 100, credit: 4 },
+            { name: "History of South Asia upto 1526 (Selected Topics) (211507)", marks: 100, credit: 4 },
+            { name: "Political and Cultural History of Islam upto 1258 (211509)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology OR Introduction to Political Science OR Principles of Economics (212009/211909/212209)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "History of Bengal, 1204-1757 (8221551)", marks: 100, credit: 4 },
+            { name: "History of South Asia, 1526-1857 (8221553)", marks: 100, credit: 4 },
+            { name: "History of Ancient Civilization (8221555)", marks: 100, credit: 4 },
+            { name: "History of Europe, 1453-1815 (8221557)", marks: 100, credit: 4 },
+            { name: "Bangla Language and Literature (8221565)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Philosophy (8221763)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (History) (8221560)", marks: 50, credit: 2 }
+          ]
+        },
+        "Home Economics": {
+          1: [
+            { name: "Basic Nutrition and Nutrition in the Life Cycle (213501)", marks: 100, credit: 4 },
+            { name: "Philosophy of Management and Entrepreneurship (213503)", marks: 100, credit: 4 },
+            { name: "Maternal and Child Health (213505)", marks: 100, credit: 4 },
+            { name: "Practical (213506)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "Basic Psychology (213407)", marks: 100, credit: 4 },
+            { name: "Practical (Basic Psychology) (213408)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Food Science and Technology (8223551)", marks: 100, credit: 4 },
+            { name: "Family Resource Management (8223553)", marks: 100, credit: 4 },
+            { name: "Principles of Family Clothing (8223555)", marks: 100, credit: 4 },
+            { name: "Practical: Food Science, Family Resource Management, Family Clothing (8223556)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Home Economics) (8223558)", marks: 50, credit: 2 },
+            { name: "Developmental Psychology (8223457)", marks: 100, credit: 4 },
+            { name: "Practical: Developmental Psychology (8223458)", marks: 50, credit: 2 }
+          ]
+        },
+        "Islamic History and Culture": {
+          1: [
+            { name: "History of the Prophet Muhammad (sm), Khulafa-i-Rashidun and the Umayyads (570-750) (211601)", marks: 100, credit: 4 },
+            { name: "History of The Muslims (750-1258, The Abbasids and the Regional Dynasties) (211603)", marks: 100, credit: 4 },
+            { name: "History of the Muslims in Spain (711-1492) (211605)", marks: 100, credit: 4 },
+            { name: "Pre-Islamic Arabia and Ancient Civilization (211607)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology OR Introduction to Political Science OR Principles of Economics (212009/211909/212209)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "History of the Muslim Rule in Syria, Egypt and North Africa (8221651)", marks: 100, credit: 4 },
+            { name: "History of the Sultanate and Mughal Rule in India (712-1857) (8221653)", marks: 100, credit: 4 },
+            { name: "History of Bengal Up to 1338 (8221655)", marks: 100, credit: 4 },
+            { name: "History of Bengal (1338 to 1757) (8221657)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh OR Social Work Practice (8222059/8222159)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy OR Islamic Economic System (8222259/8241661)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Islamic History and Culture) (8221662)", marks: 50, credit: 2 }
+          ]
+        },
+        "Islamic Studies": {
+          1: [
+            { name: "Quranic Studies (211801)", marks: 100, credit: 4 },
+            { name: "Principles and History of Tafsir Literature (211807)", marks: 100, credit: 4 },
+            { name: "Introduction to Islam (211803)", marks: 100, credit: 4 },
+            { name: "Introduction to Islamic Da'wah (211805)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology OR Introduction to Social Work OR Introduction to Political Science (212009/212109/211909)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture, and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab-Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Study of al-Tafsir (8221851)", marks: 100, credit: 4 },
+            { name: "Study of Al-Hadith (8221853)", marks: 100, credit: 4 },
+            { name: "Al-Sirat al-Nabawiyyah (8221855)", marks: 100, credit: 4 },
+            { name: "Social System and Family Welfare in Islam (8221859)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh OR Bangladesh Society and Culture (8222059/8222165)", marks: 100, credit: 4 },
+            { name: "Political Organization and Political System of UK and USA (8221959)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Islamic Studies) (8221862)", marks: 50, credit: 2 }
+          ]
+        },
+        "Library and Information Science (LIS)": {
+          1: [
+            { name: "Introduction to Library and Information Science (213801)", marks: 100, credit: 4 },
+            { name: "Organization of Knowledge (Classification and Cataloguing theory) (213803)", marks: 100, credit: 4 },
+            { name: "New Technologies and Current Trends in Information Systems (213805)", marks: 100, credit: 4 },
+            { name: "Management of Library and Information Centre (213807)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology OR Introduction to Social Work (212009/212109)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture, Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Records Management, Archives and Museology (8223851)", marks: 100, credit: 4 },
+            { name: "Information Sources and Services (8223853)", marks: 100, credit: 4 },
+            { name: "Information Resources Development (8223855)", marks: 100, credit: 4 },
+            { name: "Information Networking and Resource Sharing (8223857)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Political Science OR Social Psychology (8221969/8223461)", marks: 100, credit: 4 },
+            { name: "Sociology of Bangladesh OR Bangladesh Society and Culture (8222059/8222165)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva-voce (Library and Information Science) (8223860)", marks: 50, credit: 2 }
+          ]
+        },
+        "Management": {
+          1: [
+            { name: "Principles of Management (212601)", marks: 100, credit: 4 },
+            { name: "Business Environment and Sustainability (212603)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (212605)", marks: 100, credit: 4 },
+            { name: "Business Communication (In English) (212607)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (In English) (212609)", marks: 100, credit: 4 },
+            { name: "Microeconomics (212611)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Principles of Accounting (8222651)", marks: 100, credit: 4 },
+            { name: "Principles of Marketing (8222653)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (8222655)", marks: 100, credit: 4 },
+            { name: "Organizational Behaviour (8222657)", marks: 100, credit: 4 },
+            { name: "Legal Environment of Business (8222659)", marks: 100, credit: 4 },
+            { name: "Macroeconomics (8222661)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Theory) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva (Management) (8222664)", marks: 50, credit: 2 }
+          ]
+        },
+        "Marketing": {
+          1: [
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 },
+            { name: "Principles of Marketing (212301)", marks: 100, credit: 4 },
+            { name: "Business Environment and Sustainability (212303)", marks: 100, credit: 4 },
+            { name: "Introduction to Business (212305)", marks: 100, credit: 4 },
+            { name: "Business Communication (In English) (212307)", marks: 100, credit: 4 },
+            { name: "Business Mathematics (In English) (212309)", marks: 100, credit: 4 },
+            { name: "Microeconomics (212311)", marks: 100, credit: 4 }
+          ],
+          2: [
+            { name: "Macroeconomics (8222351)", marks: 100, credit: 4 },
+            { name: "Principles of Accounting (8222353)", marks: 100, credit: 4 },
+            { name: "Principles of Management (8222355)", marks: 100, credit: 4 },
+            { name: "Principles of Finance (8222357)", marks: 100, credit: 4 },
+            { name: "Business Laws and Ethics (8222359)", marks: 100, credit: 4 },
+            { name: "Agricultural Marketing: Theory and Practice (8222361)", marks: 75, credit: 3 },
+            { name: "Practical (8222362)", marks: 25, credit: 1 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva (Marketing) (8222364)", marks: 50, credit: 2 }
+          ]
+        },
+        "Mathematics": {
+          1: [
+            { name: "Fundamentals of Mathematics (213701)", marks: 100, credit: 4 },
+            { name: "Fundamentals of Calculus (213703)", marks: 100, credit: 4 },
+            { name: "Linear Algebra and Analytic Geometry (213705)", marks: 100, credit: 4 },
+            { name: "Math Lab-Practical I (Mathematica) (213706)", marks: 100, credit: 4 },
+            { name: "Physics I (Mechanics, Properties of Matter, Waves and Optics) (212707)", marks: 100, credit: 4 },
+            { name: "Physics-II (Heat, Thermodynamics, and Radiation) (212709)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Advanced Calculus (8223751)", marks: 100, credit: 4 },
+            { name: "Ordinary Differential Equations (8223753)", marks: 100, credit: 4 },
+            { name: "Programming Fundamentals (FORTRAN) (8223755)", marks: 100, credit: 4 },
+            { name: "Math Lab-Practical II (Mathematica and FORTRAN) (8223756)", marks: 100, credit: 4 },
+            { name: "Physics-III (Electricity and Modern Physics) (8222757)", marks: 100, credit: 4 },
+            { name: "Physics-IV (Physics Practical) (8222758)", marks: 50, credit: 2 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Mathematics) (8223760)", marks: 50, credit: 2 }
+          ]
+        },
+        "Music": {
+          1: [
+            { name: "History of Bengali Music and Its Evolution (214501)", marks: 100, credit: 4 },
+            { name: "Rabindranath, Nazrul and Folk Music Theory (214503)", marks: 100, credit: 4 },
+            { name: "Combined Practical-I (214504)", marks: 100, credit: 4 },
+            { name: "Sargamgeet, Tala and Voice Training (214506)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 }
+          ]
+        },
+        "Music (Tabla)": {
+          1: [
+            { name: "History of Bengali Music and Its Evolution (214501)", marks: 100, credit: 4 },
+            { name: "Rabindranath, Nazrul and Folk Music Theory (214503)", marks: 100, credit: 4 },
+            { name: "Combined Practical (214504/214506)", marks: 100, credit: 4 },
+            { name: "Introducing Sociology (212009)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ]
+        },
+        "Pali": {
+          1: [
+            { name: "Life and Teaching of Gautam Buddha (211401)", marks: 100, credit: 4 },
+            { name: "Introduction to Pali Grammar and Translation (211433)", marks: 100, credit: 4 },
+            { name: "History of Pali Language and Literature (211405)", marks: 100, credit: 4 },
+            { name: "Pali Poetical Texts and Translation (211407)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ]
+        },
+        "Philosophy": {
+          1: [
+            { name: "Problems of Philosophy (211701)", marks: 100, credit: 4 },
+            { name: "History of Western Philosophy: Ancient and Medieval (211703)", marks: 100, credit: 4 },
+            { name: "General Ethics (211705)", marks: 100, credit: 4 },
+            { name: "Psychology (211707)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "History of Western Philosophy (Modern) (8221751)", marks: 100, credit: 4 },
+            { name: "Muslim Philosophy (8221753)", marks: 100, credit: 4 },
+            { name: "Indian Philosophy: Atheistic School (8221755)", marks: 100, credit: 4 },
+            { name: "General Logic (8221757)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Philosophy) (8221762)", marks: 50, credit: 2 }
+          ]
+        },
+        "Physics": {
+          1: [
+            { name: "Mechanics (212701)", marks: 100, credit: 4 },
+            { name: "Properties of Matter, Waves & Oscillations (212703)", marks: 100, credit: 4 },
+            { name: "Heat, Thermodynamics and Radiation (212705)", marks: 100, credit: 4 },
+            { name: "Practical-I (212706)", marks: 100, credit: 4 },
+            { name: "Foundations of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "Calculus-I (213711)", marks: 50, credit: 2 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Electricity and Magnetism (8222751)", marks: 100, credit: 4 },
+            { name: "Geometrical and Physical Optics (8222753)", marks: 100, credit: 4 },
+            { name: "Classical Mechanics (8222755)", marks: 100, credit: 4 },
+            { name: "Physics Practical-II (8222758)", marks: 100, credit: 4 },
+            { name: "Calculus-II and Ordinary Differential Equations (8223757)", marks: 100, credit: 4 },
+            { name: "Math Lab (Mathematica) (8223758)", marks: 50, credit: 2 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva Voce (Physics) (8222760)", marks: 50, credit: 2 }
+          ]
+        },
+        "Political Science": {
+          1: [
+            { name: "Political Institutions and Organizations (211901)", marks: 100, credit: 4 },
+            { name: "Ancient and Medieval Political Thought (211903)", marks: 100, credit: 4 },
+            { name: "Government and Politics in South Asia (211905)", marks: 100, credit: 4 },
+            { name: "Introduction to Public Administration (211907)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Political and Constitutional Development in British India (1757 to 1947) (8221951)", marks: 100, credit: 4 },
+            { name: "Oriental Political Thought (8221953)", marks: 100, credit: 4 },
+            { name: "Geopolitics and Bangladesh (8221955)", marks: 100, credit: 4 },
+            { name: "International Politics (8221957)", marks: 100, credit: 4 },
+            { name: "Bangladesh Economy (8222259)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Political Science) (8221960)", marks: 50, credit: 2 }
+          ]
+        },
+        "Psychology": {
+          1: [
+            { name: "Introduction to Psychology (213401)", marks: 100, credit: 4 },
+            { name: "Experimental Psychology (213403)", marks: 100, credit: 4 },
+            { name: "Statistics in Psychology I (213405)", marks: 100, credit: 4 },
+            { name: "Practical: Introduction to Psychology (213406)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture & Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Child and Adolescent Psychology (8223451)", marks: 100, credit: 4 },
+            { name: "Psychological Test and Measurement (8223453)", marks: 100, credit: 4 },
+            { name: "Social Psychology (8223455)", marks: 100, credit: 4 },
+            { name: "Practical: Experimentation (8223456)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva Voce (Psychology) (8223460)", marks: 50, credit: 2 }
+          ]
+        },
+        "Sanskrit": {
+          1: [
+            { name: "History of Sanskrit Literature (211301)", marks: 100, credit: 4 },
+            { name: "Sanskrit Language and Grammar-1 (211303)", marks: 100, credit: 4 },
+            { name: "History of Vedic Literature (211305)", marks: 100, credit: 4 },
+            { name: "Sanskrit Story Literature (211307)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Sanskrit language and Grammar - 2 (8221351)", marks: 100, credit: 4 },
+            { name: "Sanskrit Poetry (8221353)", marks: 100, credit: 4 },
+            { name: "Sanskrit Prose (8221355)", marks: 100, credit: 4 },
+            { name: "Sanskrit Poetics (8221357)", marks: 100, credit: 4 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-voce (Sanskrit) (8221360)", marks: 50, credit: 2 }
+          ]
+        },
+        "Social Work": {
+          1: [
+            { name: "Induction of Social Work (212101)", marks: 100, credit: 4 },
+            { name: "Bangladesh Studies: Society, Governance and Politics (212103)", marks: 100, credit: 4 },
+            { name: "History and Philosophy of Social Welfare (212105)", marks: 100, credit: 4 },
+            { name: "Social Problem Analysis and Interventions (212107)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (ICT) (219903)", marks: 75, credit: 3 },
+            { name: "Lab-Information and Communication Technology (ICT) (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Mental Health and Psychiatric Social Work (8222151)", marks: 100, credit: 4 },
+            { name: "Social Policy Analysis and Planning (8222153)", marks: 100, credit: 4 },
+            { name: "Gender Studies and Social Development (8222155)", marks: 100, credit: 4 },
+            { name: "Green Social Work and Climate Justice (8222157)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva-voce (Social Work) (8221064)", marks: 50, credit: 2 }
+          ]
+        },
+        "Sociology": {
+          1: [
+            { name: "Introduction to Sociology (212001)", marks: 100, credit: 4 },
+            { name: "Social History and World Civilization (212003)", marks: 100, credit: 4 },
+            { name: "Sociology of Marriage and Family (212005)", marks: 100, credit: 4 },
+            { name: "Social Problem and Issues (212007)", marks: 100, credit: 4 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (ICT) (219903)", marks: 75, credit: 3 },
+            { name: "Lab- Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Sociology of Gender (8222051)", marks: 100, credit: 4 },
+            { name: "Rural Sociology (8222053)", marks: 100, credit: 4 },
+            { name: "Social Statistics (8222055)", marks: 100, credit: 4 },
+            { name: "Research Methodology (8222057)", marks: 100, credit: 4 },
+            { name: "Social Psychology (8222065)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (ICT Theory) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Viva (Sociology) (8222060)", marks: 50, credit: 2 }
+          ]
+        },
+        "Soil Science": {
+          1: [
+            { name: "Introductory Soils-I (213301)", marks: 100, credit: 4 },
+            { name: "Introductory Soils-II (213303)", marks: 100, credit: 4 },
+            { name: "Introduction to Environmental Science (213305)", marks: 100, credit: 4 },
+            { name: "Soil Science Practical (213306)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "Botany-I (213007)", marks: 100, credit: 4 },
+            { name: "Botany-I Practical (213008)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information Communication and Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Soil Physics-1 (8223351)", marks: 100, credit: 4 },
+            { name: "General Microbiology (8223353)", marks: 100, credit: 4 },
+            { name: "Soil Mineralogy and colloids (8223355)", marks: 100, credit: 4 },
+            { name: "Soil Science Practical (8223366)", marks: 100, credit: 4 },
+            { name: "Chemistry-II (8222857)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (8222861)", marks: 50, credit: 2 },
+            { name: "Botany - II (8223057)", marks: 100, credit: 4 },
+            { name: "Botany Practical - II (8223058)", marks: 50, credit: 2 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva voce (Soil Science) (8223358)", marks: 50, credit: 2 }
+          ]
+        },
+        "Statistics": {
+          1: [
+            { name: "Introduction to Statistics (213601)", marks: 100, credit: 4 },
+            { name: "Elementary Probability (213603)", marks: 100, credit: 4 },
+            { name: "Linear Algebra (213605)", marks: 100, credit: 4 },
+            { name: "Lab 1: Introduction to Statistics (213606)", marks: 50, credit: 2 },
+            { name: "Lab 2: Elementary Probability and Linear Algebra (213608)", marks: 50, credit: 2 },
+            { name: "Foundations of Mathematics (213709)", marks: 100, credit: 4 },
+            { name: "Calculus I (213711)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Probability Distribution (8223651)", marks: 100, credit: 4 },
+            { name: "Sampling Technique (8223653)", marks: 100, credit: 4 },
+            { name: "Mathematical Methods (8223655)", marks: 100, credit: 4 },
+            { name: "Lab-3: Numerical Analysis, Probability Distribution, and Sampling Technique (8223656)", marks: 50, credit: 2 },
+            { name: "Lab-4: Microsoft Excel and SPSS (8223658)", marks: 50, credit: 2 },
+            { name: "Viva-Voce (8223662)", marks: 50, credit: 2 },
+            { name: "Calculus- II and Ordinary Differential Equations (8223757)", marks: 100, credit: 4 },
+            { name: "Math Lab (Mathematica) (8223758)", marks: 50, credit: 2 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 }
+          ]
+        },
+        "Zoology": {
+          1: [
+            { name: "Introduction to Zoology (213101)", marks: 100, credit: 4 },
+            { name: "Animal Diversity-I: Protozoa and Non-chordates (213103)", marks: 100, credit: 4 },
+            { name: "Ecology (213105)", marks: 100, credit: 4 },
+            { name: "Zoology Practical-I (213106)", marks: 100, credit: 4 },
+            { name: "Chemistry-I (212807)", marks: 100, credit: 4 },
+            { name: "Chemistry-I Practical (212808)", marks: 50, credit: 2 },
+            { name: "Botany-I (213007)", marks: 100, credit: 4 },
+            { name: "Botany-I Practical (213008)", marks: 50, credit: 2 },
+            { name: "History of Bangladesh: Language, Culture and Identity (219901)", marks: 100, credit: 4 },
+            { name: "Information and Communication Technology (219903)", marks: 75, credit: 3 },
+            { name: "Lab: Information and Communication Technology (219904)", marks: 25, credit: 1 }
+          ],
+          2: [
+            { name: "Animal Diversity -II: Lower Chordates and Chordates (8223151)", marks: 100, credit: 4 },
+            { name: "Comparative Anatomy: Protozoa, Non-chordates and Chordates (8223153)", marks: 100, credit: 4 },
+            { name: "Environmental Biology (8223155)", marks: 100, credit: 4 },
+            { name: "Zoology Practical - II (8223156)", marks: 100, credit: 4 },
+            { name: "General Chemistry-II (8222859)", marks: 100, credit: 4 },
+            { name: "Environmental Chemistry (8222861)", marks: 50, credit: 2 },
+            { name: "Botany-II (8223057)", marks: 100, credit: 4 },
+            { name: "Botany Practical -II (8223058)", marks: 50, credit: 2 },
+            { name: "Functional English (8221171)", marks: 100, credit: 4 },
+            { name: "Applied Information and Communication Technology (Applied ICT) (8226601)", marks: 75, credit: 3 },
+            { name: "Practical: Applied ICT (8226602)", marks: 25, credit: 1 },
+            { name: "Viva-Voce (Zoology) (8223160)", marks: 50, credit: 2 }
+          ]
+        }
+      }
+    };
+
+    const state = {
+      lang: localStorage.getItem('nu_lang') || 'en',
+      syllabus: 'old',
+      dept: null,
+      year: null,
+      courses: [],
+      grades: {},
+      activeGradeIndex: null,
+      recentDepts: JSON.parse(localStorage.getItem('nu_recent_depts') || '[]'),
+      savedSheets: JSON.parse(localStorage.getItem('nu_saved_sheets') || '[]'),
+      currentResult: null
+    };
+
+    function safeSetText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove('open');
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      const backBtn = document.getElementById('btn-back-header');
+      if (backBtn) {
+        if (screenId === 'screen-setup') {
+          backBtn.classList.add('hidden');
+        } else {
+          backBtn.classList.remove('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('nu_theme') || 'dark';
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+
+    function getAllDepartments() {
+      return Object.keys(SYLLABI.old).sort();
+    }
+
+    function renderSyllabusButtons() {
+      const btnOld = document.getElementById('btn-syllabus-old');
+      const btnNew = document.getElementById('btn-syllabus-new');
+      const activeCls = 'py-2.5 px-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20';
+      const inactiveCls = 'py-2.5 px-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/60';
+      if (btnOld) btnOld.className = state.syllabus === 'old' ? activeCls : inactiveCls;
+      if (btnNew) btnNew.className = state.syllabus === 'new' ? activeCls : inactiveCls;
+    }
+
+    function renderRecentDepts() {
+      const sec = document.getElementById('recent-depts-section');
+      const list = document.getElementById('recent-depts-list');
+      if (!sec || !list) return;
+      if (!state.recentDepts.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      list.innerHTML = state.recentDepts.map(dept =>
+        `<button type="button" data-recent-dept="${dept}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 shadow-sm transition active:scale-95">${dept}</button>`
+      ).join('');
+      list.querySelectorAll('[data-recent-dept]').forEach(btn => {
+        btn.addEventListener('click', () => selectDept(btn.dataset.recentDept));
+      });
+    }
+
+    function selectDept(dept) {
+      state.dept = dept;
+      const el = document.getElementById('trigger-subject-content');
+      if (el) {
+        el.textContent = dept;
+        el.classList.remove('text-slate-500', 'dark:text-slate-400');
+        el.classList.add('text-slate-800', 'dark:text-slate-100');
+      }
+      state.recentDepts = [dept, ...state.recentDepts.filter(d => d !== dept)].slice(0, 5);
+      localStorage.setItem('nu_recent_depts', JSON.stringify(state.recentDepts));
+      renderRecentDepts();
+      closeModal('modal-dept');
+    }
+
+    function renderDeptPickerList(query = '') {
+      const list = document.getElementById('dept-picker-list');
+      if (!list) return;
+      const depts = getAllDepartments().filter(d => d.toLowerCase().includes(query.trim().toLowerCase()));
+      if (!depts.length) {
+        list.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">No department found</div>`;
+        return;
+      }
+      list.innerHTML = depts.map(d => {
+        const active = state.dept === d;
+        return `<button type="button" data-dept-opt="${d}" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-left text-sm font-semibold transition ${active ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800'}">
+          <span>${d}</span>
+          ${active ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-dept-opt]').forEach(btn => {
+        btn.addEventListener('click', () => selectDept(btn.dataset.deptOpt));
+      });
+    }
+
+    function renderYearPickerList() {
+      const list = document.getElementById('year-picker-list');
+      if (!list) return;
+      const allowedYears = state.syllabus === 'new' ? YEARS.filter(y => y.id <= 2) : YEARS;
+      list.innerHTML = allowedYears.map(y => {
+        const active = state.year === y.id;
+        const label = state.lang === 'bn' ? y.bn : y.en;
+        return `<button type="button" data-year-opt="${y.id}" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition ${active ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700' : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'}">
+          <span>${label}</span>
+          ${active ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-year-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.yearOpt, 10);
+          state.year = id;
+          const yrObj = YEARS.find(y => y.id === id);
+          const el = document.getElementById('trigger-year-content');
+          if (el && yrObj) {
+            el.textContent = state.lang === 'bn' ? yrObj.bn : yrObj.en;
+            el.classList.remove('text-slate-500', 'dark:text-slate-400');
+            el.classList.add('text-slate-800', 'dark:text-slate-100');
+          }
+          closeModal('modal-year');
+        });
+      });
+    }
+
+    function loadCourses() {
+      const sylMap = SYLLABI[state.syllabus] || {};
+      const deptData = sylMap[state.dept] || SYLLABI.old[state.dept] || {};
+      const yearCourses = deptData[state.year] || [];
+      state.courses = yearCourses.map(c => ({ ...c }));
+      state.grades = {};
+      safeSetText('courses-dept-title', state.dept);
+      const yrObj = YEARS.find(y => y.id === state.year);
+      const yrLabel = yrObj ? (state.lang === 'bn' ? yrObj.bn : yrObj.en) : '';
+      const sylLabel = state.syllabus === 'new' ? I18N[state.lang].newSyllabus : I18N[state.lang].oldSyllabus;
+      safeSetText('courses-meta', `${yrLabel} • ${sylLabel}`);
+      renderCoursesTable();
+      showScreen('screen-courses');
+    }
+
+    function renderCoursesTable() {
+      const tbody = document.getElementById('courses-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = state.courses.map((c, idx) => {
+        const gVal = state.grades[idx];
+        const gObj = gVal !== undefined ? GRADE_OPTIONS.find(g => g.value === gVal) : null;
+        const btnText = gObj ? `${gObj.letter} (${gObj.value})` : 'Select';
+        const btnCls = gObj ? gObj.activeCls : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        return `<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3 px-3 sm:px-4 font-semibold text-slate-400">${idx + 1}</td>
+          <td class="py-3 px-2 sm:px-4 font-medium text-slate-800 dark:text-slate-100 leading-snug">${c.name}</td>
+          <td class="py-3 px-2 text-center text-slate-500 dark:text-slate-400">${c.marks}</td>
+          <td class="py-3 px-2 text-center font-bold">${c.credit}</td>
+          <td class="py-3 px-3 text-center">
+            <button type="button" data-grade-idx="${idx}" class="w-full max-w-[130px] px-3 py-1.5 rounded-xl border text-xs font-bold shadow-sm transition active:scale-95 ${btnCls}">${btnText}</button>
+          </td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-grade-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeGradeIndex = parseInt(btn.dataset.gradeIdx, 10);
+          openGradePicker();
+        });
+      });
+    }
+
+    function openGradePicker() {
+      const course = state.courses[state.activeGradeIndex];
+      safeSetText('modal-grade-course', course ? course.name : '');
+      const grid = document.getElementById('grade-picker-grid');
+      if (!grid) return;
+      const currentVal = state.grades[state.activeGradeIndex];
+      grid.innerHTML = GRADE_OPTIONS.map(g => {
+        const isSel = currentVal === g.value;
+        return `<button type="button" data-pick-val="${g.value}" class="p-3 rounded-2xl border text-left transition active:scale-95 flex items-center justify-between ${isSel ? g.activeCls + ' ring-2 ring-offset-1 ring-blue-500 dark:ring-offset-slate-900' : g.cls}">
+          <div>
+            <div class="text-base font-extrabold leading-none">${g.letter}</div>
+            <div class="text-[11px] opacity-80 mt-1">${g.range}</div>
+          </div>
+          <div class="text-sm font-bold">${g.value}</div>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-pick-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.grades[state.activeGradeIndex] = btn.dataset.pickVal;
+          closeModal('modal-grade');
+          renderCoursesTable();
+        });
+      });
+      openModal('modal-grade');
+    }
+
+    function getLetterFromGPA(gpa, hasFail) {
+      if (hasFail || gpa < 2.00) return 'Fail';
+      if (gpa >= 3.00) return 'First Class';
+      if (gpa >= 2.25) return 'Second Class';
+      return 'Third Class';
+    }
+
+    function calculateResult() {
+      let totalCredit = 0;
+      let totalPoints = 0;
+      let hasFail = false;
+      const breakdown = [];
+
+      state.courses.forEach((c, idx) => {
+        const gVal = state.grades[idx];
+        if (gVal === undefined || gVal === '') return;
+        const point = parseFloat(gVal);
+        const cr = parseFloat(c.credit) || 0;
+        const gObj = GRADE_OPTIONS.find(g => g.value === gVal);
+        if (point === 0) hasFail = true;
+        totalCredit += cr;
+        totalPoints += cr * point;
+        breakdown.push({
+          name: c.name,
+          credit: cr,
+          letter: gObj ? gObj.letter : '-',
+          point: point.toFixed(2)
+        });
+      });
+
+      if (!breakdown.length) {
+        showToast(state.lang === 'bn' ? 'অন্তত একটি গ্রেড নির্বাচন করুন!' : 'Please select at least one grade!');
+        return;
+      }
+
+      const gpa = totalCredit > 0 ? totalPoints / totalCredit : 0;
+      const yrObj = YEARS.find(y => y.id === state.year);
+      const yrLabel = yrObj ? (state.lang === 'bn' ? yrObj.bn : yrObj.en) : '';
+
+      state.currentResult = {
+        dept: state.dept,
+        yearLabel: yrLabel,
+        syllabus: state.syllabus === 'new' ? 'New Syllabus' : 'Old Syllabus',
+        gpa: gpa.toFixed(2),
+        letter: getLetterFromGPA(gpa, hasFail),
+        totalCredit,
+        totalPoints: totalPoints.toFixed(2),
+        hasFail,
+        breakdown,
+        date: new Date().toLocaleDateString()
+      };
+
+      renderResultScreen(state.currentResult);
+    }
+
+    function renderResultScreen(res) {
+      safeSetText('res-dept-year', `${res.dept} • ${res.yearLabel} • ${res.syllabus}`);
+      safeSetText('res-gpa', res.gpa);
+      const classLabel = getLetterFromGPA(parseFloat(res.gpa), res.hasFail);
+      safeSetText('res-letter', classLabel);
+      safeSetText('res-total-credit', res.totalCredit);
+      safeSetText('res-total-points', res.totalPoints);
+      const statusEl = document.getElementById('res-status');
+      if (statusEl) {
+        statusEl.textContent = res.hasFail ? I18N[state.lang].fail : I18N[state.lang].pass;
+        statusEl.className = res.hasFail
+          ? 'text-lg font-bold text-rose-600 dark:text-rose-400'
+          : 'text-lg font-bold text-emerald-600 dark:text-emerald-400';
+      }
+      const tbody = document.getElementById('res-tbody');
+      if (tbody) {
+        tbody.innerHTML = res.breakdown.map(b =>
+          `<tr>
+            <td class="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-100">${b.name}</td>
+            <td class="py-2.5 px-2 text-center">${b.credit}</td>
+            <td class="py-2.5 px-2 text-center font-bold">${b.letter}</td>
+            <td class="py-2.5 px-3 text-center font-semibold">${b.point}</td>
+          </tr>`
+        ).join('');
+      }
+      showScreen('screen-result');
+    }
+
+    function updateSavedCount() {
+      safeSetText('saved-count', state.savedSheets.length);
+    }
+
+    function renderSavedModal() {
+      const list = document.getElementById('saved-list');
+      if (!list) return;
+      if (!state.savedSheets.length) {
+        list.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">No saved result sheets yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.savedSheets.map((s, idx) =>
+        `<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">${s.dept} (${s.yearLabel})</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${s.syllabus} • ${s.date}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-extrabold">${s.gpa}</span>
+            <button type="button" data-view-saved="${idx}" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-xs font-semibold">View</button>
+            <button type="button" data-del-saved="${idx}" class="px-2 py-1 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 text-xs font-bold">✕</button>
+          </div>
+        </div>`
+      ).join('');
+      list.querySelectorAll('[data-view-saved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.viewSaved, 10);
+          state.currentResult = state.savedSheets[idx];
+          closeModal('modal-saved');
+          renderResultScreen(state.currentResult);
+        });
+      });
+      list.querySelectorAll('[data-del-saved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.delSaved, 10);
+          state.savedSheets.splice(idx, 1);
+          localStorage.setItem('nu_saved_sheets', JSON.stringify(state.savedSheets));
+          updateSavedCount();
+          renderSavedModal();
+        });
+      });
+    }
+
+    function applyLanguage() {
+      const t = I18N[state.lang] || I18N.en;
+      safeSetText('header-subtitle', t.subtitle);
+      safeSetText('btn-lang-toggle', t.langBtn);
+      safeSetText('hero-title', t.heroTitle);
+      safeSetText('hero-subtitle', t.heroSubtitle);
+      safeSetText('lbl-syllabus', t.syllabus);
+      safeSetText('btn-syllabus-old', t.oldSyllabus);
+      safeSetText('btn-syllabus-new', t.newSyllabus);
+      safeSetText('lbl-department', t.department);
+      safeSetText('lbl-recent', t.recent);
+      safeSetText('btn-clear-recent', t.clear);
+      safeSetText('lbl-year', t.year);
+      safeSetText('btn-start', t.start);
+      safeSetText('btn-open-grading', t.grading);
+      safeSetText('lbl-saved-btn', t.saved);
+      safeSetText('th-course', t.course);
+      safeSetText('th-marks', t.marks);
+      safeSetText('th-credit', t.credit);
+      safeSetText('th-grade', t.grade);
+      safeSetText('btn-reset-grades', t.reset);
+      safeSetText('btn-calculate', t.calculate);
+      safeSetText('lbl-your-cgpa', t.yourCgpa);
+      safeSetText('lbl-res-credit', t.totalCredits);
+      safeSetText('lbl-res-points', t.totalPoints);
+      safeSetText('lbl-res-status', t.status);
+      safeSetText('lbl-open-total-cgpa', t.totalCgpaBtn);
+      safeSetText('total-cgpa-title', t.totalCgpaBtn);
+      safeSetText('total-cgpa-subtitle', t.totalCgpaSub);
+      safeSetText('btn-tc-calculate', t.tcCalcBtn);
+
+      if (!state.dept) safeSetText('trigger-subject-content', t.selectDept);
+      if (!state.year) {
+        safeSetText('trigger-year-content', t.selectYear);
+      } else {
+        const yrObj = YEARS.find(y => y.id === state.year);
+        if (yrObj) safeSetText('trigger-year-content', state.lang === 'bn' ? yrObj.bn : yrObj.en);
+      }
+      renderSyllabusButtons();
+      renderRecentDepts();
+      updateSavedCount();
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-lang-toggle')?.addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'bn' : 'en';
+        localStorage.setItem('nu_lang', state.lang);
+        applyLanguage();
+      });
+
+      document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('nu_theme', isDark ? 'dark' : 'light');
+      });
+
+      document.getElementById('btn-back-header')?.addEventListener('click', () => {
+        const activeScreen = document.querySelector('.screen.active')?.id;
+        if (activeScreen === 'screen-result') {
+          showScreen('screen-courses');
+        } else {
+          showScreen('screen-setup');
+        }
+      });
+
+      document.getElementById('btn-syllabus-old')?.addEventListener('click', () => {
+        state.syllabus = 'old';
+        renderSyllabusButtons();
+      });
+      document.getElementById('btn-syllabus-new')?.addEventListener('click', () => {
+        state.syllabus = 'new';
+        if (state.year && state.year > 2) {
+          state.year = null;
+          const el = document.getElementById('trigger-year-content');
+          if (el) {
+            el.textContent = I18N[state.lang].selectYear;
+            el.classList.add('text-slate-500', 'dark:text-slate-400');
+          }
+        }
+        renderSyllabusButtons();
+      });
+
+      document.getElementById('trigger-subject')?.addEventListener('click', () => {
+        renderDeptPickerList('');
+        openModal('modal-dept');
+      });
+
+      document.getElementById('btn-clear-recent')?.addEventListener('click', () => {
+        state.recentDepts = [];
+        localStorage.removeItem('nu_recent_depts');
+        renderRecentDepts();
+      });
+
+      document.getElementById('trigger-year')?.addEventListener('click', () => {
+        renderYearPickerList();
+        openModal('modal-year');
+      });
+
+      document.getElementById('btn-start')?.addEventListener('click', () => {
+        if (!state.dept) {
+          showToast(state.lang === 'bn' ? 'দয়া করে একটি ডিপার্টমেন্ট নির্বাচন করুন' : 'Please select a department');
+          return;
+        }
+        if (!state.year) {
+          showToast(state.lang === 'bn' ? 'দয়া করে একটি বর্ষ নির্বাচন করুন' : 'Please select an academic year');
+          return;
+        }
+        loadCourses();
+      });
+
+      document.getElementById('btn-open-grading')?.addEventListener('click', () => openModal('modal-grading'));
+      document.getElementById('btn-open-saved')?.addEventListener('click', () => {
+        renderSavedModal();
+        openModal('modal-saved');
+      });
+      document.getElementById('btn-open-total-cgpa')?.addEventListener('click', () => showScreen('screen-total-cgpa'));
+
+      document.getElementById('btn-add-custom')?.addEventListener('click', () => openModal('modal-custom'));
+      document.getElementById('btn-save-custom')?.addEventListener('click', () => {
+        const name = document.getElementById('custom-name')?.value.trim();
+        const marks = parseFloat(document.getElementById('custom-marks')?.value) || 100;
+        const credit = parseFloat(document.getElementById('custom-credit')?.value) || 4;
+        if (!name) {
+          showToast('Enter a subject name');
+          return;
+        }
+        state.courses.push({ name, marks, credit });
+        document.getElementById('custom-name').value = '';
+        closeModal('modal-custom');
+        renderCoursesTable();
+      });
+
+      document.getElementById('btn-clear-grade')?.addEventListener('click', () => {
+        delete state.grades[state.activeGradeIndex];
+        closeModal('modal-grade');
+        renderCoursesTable();
+      });
+
+      document.getElementById('btn-reset-grades')?.addEventListener('click', () => {
+        state.grades = {};
+        renderCoursesTable();
+        showToast('Grades reset');
+      });
+
+      document.getElementById('btn-calculate')?.addEventListener('click', calculateResult);
+      document.getElementById('btn-edit-grades')?.addEventListener('click', () => showScreen('screen-courses'));
+      document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+
+      document.getElementById('btn-save-sheet')?.addEventListener('click', () => {
+        if (!state.currentResult) return;
+        state.savedSheets.unshift({ ...state.currentResult });
+        localStorage.setItem('nu_saved_sheets', JSON.stringify(state.savedSheets));
+        updateSavedCount();
+        showToast(state.lang === 'bn' ? 'রেজাল্ট সংরক্ষণ করা হয়েছে!' : 'Result sheet saved!');
+      });
+
+      document.getElementById('btn-tc-reset')?.addEventListener('click', () => {
+        document.querySelectorAll('.tc-gpa').forEach(i => i.value = '');
+        document.getElementById('tc-result-box')?.classList.add('hidden');
+      });
+
+      document.getElementById('btn-tc-calculate')?.addEventListener('click', () => {
+        const gpas = document.querySelectorAll('.tc-gpa');
+        const crs = document.querySelectorAll('.tc-cr');
+        let totalPt = 0;
+        let totalCr = 0;
+        for (let i = 0; i < gpas.length; i++) {
+          const g = parseFloat(gpas[i].value);
+          const c = parseFloat(crs[i].value);
+          if (!isNaN(g) && g >= 0 && g <= 4 && !isNaN(c) && c > 0) {
+            totalPt += g * c;
+            totalCr += c;
+          }
+        }
+        if (totalCr === 0) {
+          showToast('Enter at least one year GPA and credits');
+          return;
+        }
+        const finalCgpa = (totalPt / totalCr).toFixed(2);
+        safeSetText('tc-final-cgpa', finalCgpa);
+        safeSetText('tc-final-meta', `Total Credits: ${totalCr} • Total Points: ${totalPt.toFixed(2)}`);
+        document.getElementById('tc-result-box')?.classList.remove('hidden');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+    }
+
+    initTheme();
+    applyLanguage();
+    bindEvents();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('Service Worker registered:', reg.scope))
+          .catch((err) => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
