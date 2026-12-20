@@ -1,0 +1,93 @@
+name: Force Enable Print
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enable-print:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable direct window.print() in index.html
+        run: |
+          cat << 'EOF' > /tmp/enable_print.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const startMarker = "<!-- FORCE_ENABLE_PRINT_START -->";
+          const endMarker = "<!-- FORCE_ENABLE_PRINT_END -->";
+
+          const snippet = [
+            startMarker,
+            "<script>",
+            "(function () {",
+            "  function triggerPrintNow() {",
+            "    document.querySelectorAll('.modal.open, .fixed.inset-0:not(.hidden)').forEach((el) => {",
+            "      if (el.id && /print/i.test(el.id)) {",
+            "        el.classList.remove('open');",
+            "        el.classList.add('hidden');",
+            "      }",
+            "    });",
+            "    setTimeout(() => {",
+            "      try {",
+            "        window.print();",
+            "      } catch (err) {",
+            "        console.error('Print failed:', err);",
+            "      }",
+            "    }, 120);",
+            "  }",
+            "",
+            "  function isPrintTrigger(el) {",
+            "    if (!el) return false;",
+            "    const target = el.closest('button, [role=\"button\"], a');",
+            "    if (!target) return false;",
+            "    if (target.matches('#btn-print, [data-action=\"print\"], [data-print], [onclick*=\"print\"]')) {",
+            "      return true;",
+            "    }",
+            "    const idAndClass = `${target.id || ''} ${target.className || ''}`.toLowerCase();",
+            "    if (/btn-print|print-btn|action-print/.test(idAndClass)) return true;",
+            "    const inPrintModal = Boolean(target.closest('[id*=\"print\"], [class*=\"print\"]'));",
+            "    const text = (target.textContent || '').trim().toLowerCase();",
+            "    if (inPrintModal && /^(ok|okay|print|confirm|yes|ওকে|ঠিক আছে|প্রিন্ট)$/.test(text)) {",
+            "      return true;",
+            "    }",
+            "    return false;",
+            "  }",
+            "",
+            "  document.addEventListener('click', (e) => {",
+            "    if (!isPrintTrigger(e.target)) return;",
+            "    e.preventDefault();",
+            "    e.stopImmediatePropagation();",
+            "    triggerPrintNow();",
+            "  }, true);",
+            "})();",
+            "</script>",
+            endMarker
+          ].join("\n");
+
+          const blockRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+          if (blockRegex.test(html)) {
+            html = html.replace(blockRegex, snippet);
+          } else if (/<\/body>/i.test(html)) {
+            html = html.replace(/<\/body>/i, `${snippet}\n</body>`);
+          } else {
+            html += `\n${snippet}`;
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/enable_print.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Force enable direct window.print on print actions"
+          git push
