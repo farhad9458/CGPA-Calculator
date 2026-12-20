@@ -13,55 +13,71 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ensure modal-year and renderYearPickerList work in index.html
-        run: |
-          node -e '
-          const fs = require("fs");
-          const path = "index.html";
-          let html = fs.readFileSync(path, "utf8");
+      - name: Fix Select Year modal rendering in index.html
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'index.html';
+            let html = fs.readFileSync(path, 'utf8');
 
-          const fallbackYears = `const YEARS = [\n      { id: 1, en: "1st Year", bn: "১ম বর্ষ" },\n      { id: 2, en: "2nd Year", bn: "২য় বর্ষ" },\n      { id: 3, en: "3rd Year", bn: "৩য় বর্ষ" },\n      { id: 4, en: "4th Year", bn: "৪র্থ বর্ষ" }\n    ];`;
+            const yearsConst = [
+              'const YEARS = [',
+              '      { id: 1, en: "1st Year", bn: "১ম বর্ষ" },',
+              '      { id: 2, en: "2nd Year", bn: "২য় বর্ষ" },',
+              '      { id: 3, en: "3rd Year", bn: "৩য় বর্ষ" },',
+              '      { id: 4, en: "4th Year", bn: "৪র্থ বর্ষ" }',
+              '    ];'
+            ].join('\n');
 
-          if (!/const\s+YEARS\s*=/.test(html)) {
-            html = html.replace(/(const\s+I18N\s*=)/, `${fallbackYears}\n\n    $1`);
-          }
+            if (!/const\s+YEARS\s*=/.test(html)) {
+              html = html.replace(/(const\s+I18N\s*=)/, yearsConst + '\n\n    $1');
+            }
 
-          if (!/function\s+renderYearPickerList\s*\(/.test(html)) {
-            const fn = `
-    function renderYearPickerList() {
-      const list = document.getElementById("year-picker-list");
-      if (!list) return;
-      const allowedYears = state.syllabus === "new" ? YEARS.filter(y => y.id <= 2) : YEARS;
-      list.innerHTML = allowedYears.map(y => {
-        const active = state.year === y.id;
-        const label = state.lang === "bn" ? y.bn : y.en;
-        return \`<button type="button" data-year-opt="\${y.id}" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition \${active ? "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700" : "bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent"}"><span>\${label}</span></button>\`;
-      }).join("");
-      list.querySelectorAll("[data-year-opt]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = parseInt(btn.dataset.yearOpt, 10);
-          state.year = id;
-          const yrObj = YEARS.find(y => y.id === id);
-          const el = document.getElementById("trigger-year-content");
-          if (el && yrObj) {
-            el.textContent = state.lang === "bn" ? yrObj.bn : yrObj.en;
-            el.classList.remove("text-slate-500", "dark:text-slate-400");
-            el.classList.add("text-slate-800", "dark:text-slate-100");
-          }
-          closeModal("modal-year");
-        });
-      });
-    }`;
-            html = html.replace(/(function\s+loadCourses\s*\()/, `${fn}\n\n    $1`);
-          }
+            if (!/function\s+renderYearPickerList\s*\(/.test(html)) {
+              const fn = [
+                'function renderYearPickerList() {',
+                '      const list = document.getElementById("year-picker-list");',
+                '      if (!list) return;',
+                '      const allowedYears = state.syllabus === "new" ? YEARS.filter(y => y.id <= 2) : YEARS;',
+                '      list.innerHTML = allowedYears.map(y => {',
+                '        const active = state.year === y.id;',
+                '        const label = state.lang === "bn" ? y.bn : y.en;',
+                '        const cls = active',
+                '          ? "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700"',
+                '          : "bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent";',
+                '        return `<button type="button" data-year-opt="${y.id}" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition ${cls}"><span>${label}</span></button>`;',
+                '      }).join("");',
+                '      list.querySelectorAll("[data-year-opt]").forEach(btn => {',
+                '        btn.addEventListener("click", () => {',
+                '          const id = parseInt(btn.dataset.yearOpt, 10);',
+                '          state.year = id;',
+                '          const yrObj = YEARS.find(y => y.id === id);',
+                '          const el = document.getElementById("trigger-year-content");',
+                '          if (el && yrObj) {',
+                '            el.textContent = state.lang === "bn" ? yrObj.bn : yrObj.en;',
+                '            el.classList.remove("text-slate-500", "dark:text-slate-400");',
+                '            el.classList.add("text-slate-800", "dark:text-slate-100");',
+                '          }',
+                '          closeModal("modal-year");',
+                '        });',
+                '      });',
+                '    }'
+              ].join('\n    ');
+              html = html.replace(/(function\s+loadCourses\s*\()/, fn + '\n\n    $1');
+            }
 
-          html = html.replace(
-            /document\.getElementById\(["\x27]trigger-year["\x27]\)\?\.addEventListener\(["\x27]click["\x27],\s*\(\)\s*=>\s*\{[\s\S]*?\}\);/,
-            `document.getElementById("trigger-year")?.addEventListener("click", () => {\n        renderYearPickerList();\n        openModal("modal-year");\n      });`
-          );
+            html = html.replace(
+              /document\.getElementById\(["']trigger-year["']\)\?\.addEventListener\(["']click["'],\s*\(\)\s*=>\s*\{[\s\S]*?\}\);/,
+              [
+                'document.getElementById("trigger-year")?.addEventListener("click", () => {',
+                '        renderYearPickerList();',
+                '        openModal("modal-year");',
+                '      });'
+              ].join('\n')
+            );
 
-          fs.writeFileSync(path, html, "utf8");
-          '
+            fs.writeFileSync(path, html, 'utf8');
 
       - name: Commit and push changes
         run: |
