@@ -1,0 +1,67 @@
+name: Remove Recent Departments
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove Recent Departments from index.html
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = "index.html";
+          let html = fs.readFileSync(path, "utf8");
+
+          html = html.replace(
+            /\s*<!-- Recent Departments -->[\s\S]*?<\/div>\s*<\/div>\s*(?=\s*<!-- Academic Year Picker -->)/,
+            "\n"
+          );
+
+          html = html.replace(
+            /\s*recentDepts:\s*JSON\.parse\(localStorage\.getItem\([\x27"]nu_recent_depts[\x27"]\)\s*\|\|\s*\x27\[\]\x27\),\s*\n?/,
+            "\n"
+          );
+
+          html = html.replace(
+            /\n\s*function renderRecentDepts\(\)\s*\{[\s\S]*?\n    \}\n/,
+            "\n"
+          );
+
+          html = html.replace(
+            /\s*state\.recentDepts = \[dept, \.\.\.state\.recentDepts\.filter\(d => d !== dept\)\]\.slice\(0, 5\);\s*\n\s*localStorage\.setItem\([\x27"]nu_recent_depts[\x27"], JSON\.stringify\(state\.recentDepts\)\);\s*\n\s*renderRecentDepts\(\);\s*\n?/g,
+            "\n"
+          );
+
+          html = html.replace(
+            /\s*safeSetText\([\x27"]lbl-recent[\x27"], t\.recent\);\s*\n\s*safeSetText\([\x27"]btn-clear-recent[\x27"], t\.clear\);\s*\n?/g,
+            "\n"
+          );
+
+          html = html.replace(
+            /\s*renderRecentDepts\(\);\s*\n?/g,
+            "\n"
+          );
+
+          html = html.replace(
+            /\s*document\.getElementById\([\x27"]btn-clear-recent[\x27"]\)\?\.addEventListener\([\x27"]click[\x27"],[\s\S]*?\n      \}\);\s*\n?/g,
+            "\n"
+          );
+
+          fs.writeFileSync(path, html, "utf8");
+          '
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Remove Recent Departments from index.html"
+          git push
