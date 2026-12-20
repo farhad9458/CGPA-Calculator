@@ -1,0 +1,145 @@
+name: Patch Saved Sheets Exact Display
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-saved-exact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch exact Saved Result Sheets display matching
+        run: |
+          cat << 'EOF' > /tmp/patch_exact_saved.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const startMarker = "<!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_START -->";
+          const endMarker = "<!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_END -->";
+
+          const exactSnippet = [
+            startMarker,
+            "<script>",
+            "(function () {",
+            "  const NAME_KEY = 'nu_cgpa_custom_sheet_names_v1';",
+            "  const LIST_KEY = 'nu_cgpa_sheet_name_list_v1';",
+            "",
+            "  function getNameMap() {",
+            "    try { return JSON.parse(localStorage.getItem(NAME_KEY) || '{}'); } catch (_) { return {}; }",
+            "  }",
+            "  function saveNameMap(m) {",
+            "    try { localStorage.setItem(NAME_KEY, JSON.stringify(m)); } catch (_) {}",
+            "  }",
+            "  function getNameList() {",
+            "    try { return JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); } catch (_) { return []; }",
+            "  }",
+            "  function pushNameList(name) {",
+            "    if (!name) return;",
+            "    const list = getNameList().filter((x) => x !== name);",
+            "    list.unshift(name);",
+            "    try { localStorage.setItem(LIST_KEY, JSON.stringify(list.slice(0, 50))); } catch (_) {}",
+            "  }",
+            "",
+            "  const rawSetItem = Storage.prototype.setItem;",
+            "  Storage.prototype.setItem = function (key, value) {",
+            "    try {",
+            "      if (this === localStorage && key !== NAME_KEY && key !== LIST_KEY && key !== 'nu_cgpa_saved_sheets_v1') {",
+            "        const chosen = window.__lastSavedSheetName || getNameList()[0];",
+            "        if (chosen && typeof value === 'string' && value.trim().startsWith('[')) {",
+            "          const arr = JSON.parse(value);",
+            "          if (Array.isArray(arr) && arr.length && arr[0] && typeof arr[0] === 'object') {",
+            "            const map = getNameMap();",
+            "            const id = arr[0].id ?? arr[0].savedAt ?? arr[0].timestamp ?? arr[0].createdAt ?? ('idx_' + Date.now());",
+            "            map[String(id)] = chosen;",
+            "            map.latest = chosen;",
+            "            saveNameMap(map);",
+            "            pushNameList(chosen);",
+            "            ['title', 'name', 'customName', 'label', 'sheetName'].forEach((k) => {",
+            "              if (k in arr[0] || k === 'title' || k === 'name') arr[0][k] = chosen;",
+            "            });",
+            "            value = JSON.stringify(arr);",
+            "          }",
+            "        }",
+            "      }",
+            "    } catch (_) {}",
+            "    return rawSetItem.call(this, key, value);",
+            "  };",
+            "",
+            "  function applyNamesToModal() {",
+            "    const list = getNameList();",
+            "    const map = getNameMap();",
+            "    const fallback = window.__lastSavedSheetName || map.latest || list[0];",
+            "    if (!fallback) return;",
+            "",
+            "    const allEls = Array.from(document.querySelectorAll('div, section, dialog'));",
+            "    const modal = allEls.find((el) => {",
+            "      const txt = el.textContent || '';",
+            "      return /saved result sheets/i.test(txt) && /view/i.test(txt) && el.querySelector('button');",
+            "    });",
+            "    if (!modal) return;",
+            "",
+            "    const viewButtons = Array.from(modal.querySelectorAll('button')).filter((b) => /^view$/i.test((b.textContent || '').trim()));",
+            "    viewButtons.forEach((viewBtn, idx) => {",
+            "      const card = viewBtn.parentElement?.parentElement || viewBtn.closest('div');",
+            "      if (!card) return;",
+            "      const nameToShow = list[idx] || (idx === 0 ? fallback : '');",
+            "      if (!nameToShow) return;",
+            "      const textCandidates = Array.from(card.querySelectorAll('div, p, span, h1, h2, h3, h4')).filter((el) => {",
+            "        if (el.closest('button')) return false;",
+            "        if (el.children.length > 0) return false;",
+            "        const t = (el.textContent || '').trim();",
+            "        if (!t) return false;",
+            "        if (/^view$/i.test(t) || /^×$|^x$/i.test(t)) return false;",
+            "        if (/syllabus|•|\\d{1,2}\\/\\d{1,2}\\/\\d{4}|^\\d+\\.\\d+$/i.test(t)) return false;",
+            "        return true;",
+            "      });",
+            "      if (textCandidates[0]) {",
+            "        textCandidates[0].textContent = nameToShow;",
+            "      }",
+            "    });",
+            "  }",
+            "",
+            "  document.addEventListener('click', (e) => {",
+            "    const btn = e.target.closest('button, a');",
+            "    if (!btn) return;",
+            "    const label = (btn.textContent || '').trim();",
+            "    if (/^(save|সেভ)/i.test(label) && !btn.closest('#save-name-modal-backdrop')) {",
+            "      const inp = document.getElementById('save-name-input');",
+            "      if (inp && inp.value.trim()) {",
+            "        window.__lastSavedSheetName = inp.value.trim();",
+            "        pushNameList(inp.value.trim());",
+            "      }",
+            "    }",
+            "    if (/saved\\s*(sheets|seats)/i.test(label) || /saved\\s*(sheets|seats)/i.test(btn.closest('div')?.textContent || '')) {",
+            "      [100, 280, 600].forEach((ms) => setTimeout(applyNamesToModal, ms));",
+            "    }",
+            "  }, true);",
+            "})();",
+            "</script>",
+            endMarker
+          ].join("\n");
+
+          const blockRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+          if (blockRegex.test(html)) {
+            html = html.replace(blockRegex, exactSnippet);
+          } else if (/<\/body>/i.test(html)) {
+            html = html.replace(/<\/body>/i, `${exactSnippet}\n</body>`);
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/patch_exact_saved.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Match Saved Result Sheets titles accurately"
+          git push
