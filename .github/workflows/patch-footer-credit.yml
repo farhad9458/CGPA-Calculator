@@ -1,0 +1,78 @@
+name: Patch Footer Credit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-footer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add icon and Bangla name after Developed by
+        run: |
+          cat << 'EOF' > /tmp/patch_footer.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const startMarker = "<!-- FOOTER_CREDIT_PATCH_START -->";
+          const endMarker = "<!-- FOOTER_CREDIT_PATCH_END -->";
+
+          const snippet = [
+            startMarker,
+            "<script>",
+            "(function () {",
+            "  const iconSvg = `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"width:15px;height:15px;display:inline-block;vertical-align:middle;margin:0 4px 2px 4px;color:#38bdf8;\"><polyline points=\"16 18 22 12 16 6\"></polyline><polyline points=\"8 6 2 12 8 18\"></polyline></svg>`;",
+            "  function updateFooterCredit() {",
+            "    const els = Array.from(document.querySelectorAll('a, span, div, p, footer'));",
+            "    for (const el of els) {",
+            "      const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();",
+            "      if (/^Developed by\\s+Farhad$/i.test(txt)) {",
+            "        if (el.dataset.creditPatched === '1') return;",
+            "        el.dataset.creditPatched = '1';",
+            "        el.innerHTML = `Developed by ${iconSvg}<span style=\"font-weight:700;letter-spacing:0.2px;\">ফরহাদ</span>`;",
+            "        return;",
+            "      }",
+            "    }",
+            "    const devNode = els.find((el) => el.children.length === 0 && /Developed by/i.test(el.textContent || ''));",
+            "    if (devNode && devNode.dataset.creditPatched !== '1') {",
+            "      devNode.dataset.creditPatched = '1';",
+            "      devNode.innerHTML = devNode.innerHTML.replace(/Developed by\\s*Farhad?/i, `Developed by ${iconSvg}<span style=\"font-weight:700;\">ফরহাদ</span>`);",
+            "    }",
+            "  }",
+            "  if (document.readyState === 'loading') {",
+            "    document.addEventListener('DOMContentLoaded', updateFooterCredit, { once: true });",
+            "  } else {",
+            "    updateFooterCredit();",
+            "  }",
+            "  setTimeout(updateFooterCredit, 300);",
+            "})();",
+            "</script>",
+            endMarker
+          ].join("\n");
+
+          const blockRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+          if (blockRegex.test(html)) {
+            html = html.replace(blockRegex, snippet);
+          } else if (/<\/body>/i.test(html)) {
+            html = html.replace(/<\/body>/i, `${snippet}\n</body>`);
+          } else {
+            html += `\n${snippet}`;
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/patch_footer.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Update Developed by credit with icon and Bangla name"
+          git push
