@@ -1,0 +1,171 @@
+name: Patch Save Sheet Name Prompt
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-save-name:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject custom save sheet name modal into index.html
+        run: |
+          cat << 'EOF' > /tmp/patch_save_name.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const startMarker = "<!-- SAVE_SHEET_NAME_MODAL_START -->";
+          const endMarker = "<!-- SAVE_SHEET_NAME_MODAL_END -->";
+
+          const snippet = [
+            startMarker,
+            "<script>",
+            "(function () {",
+            "  const STORAGE_KEY = 'nu_cgpa_saved_sheets_v1';",
+            "  let pendingSaveAction = null;",
+            "  let bypassPromptOnce = false;",
+            "",
+            "  function getLang() {",
+            "    if (typeof state !== 'undefined' && state && state.lang) return state.lang;",
+            "    return localStorage.getItem('nu_lang') === 'bn' ? 'bn' : 'en';",
+            "  }",
+            "",
+            "  function getDefaultSheetName() {",
+            "    const dept = document.querySelector('#dept-name, [data-dept]')?.textContent?.trim() || '';",
+            "    const yr = (typeof state !== 'undefined' && state && state.year) ? `Year ${state.year}` : '';",
+            "    const parts = [dept, yr].filter(Boolean);",
+            "    return parts.length ? `${parts.join(' - ')} Result` : 'CGPA Result Sheet';",
+            "  }",
+            "",
+            "  function ensureModal() {",
+            "    if (document.getElementById('save-name-modal-backdrop')) return;",
+            "    const wrap = document.createElement('div');",
+            "    wrap.id = 'save-name-modal-backdrop';",
+            "    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);';",
+            "    wrap.innerHTML = `",
+            "      <div style='width:100%;max-width:380px;border-radius:20px;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.25);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);font-family:inherit;'>",
+            "        <div id='save-name-title' style='font-size:16px;font-weight:700;margin-bottom:6px;'></div>",
+            "        <div id='save-name-subtitle' style='font-size:12px;color:#94a3b8;margin-bottom:12px;'></div>",
+            "        <input id='save-name-input' type='text' autocomplete='off' style='width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#f8fafc;padding:12px 14px;font-size:14px;outline:none;margin-bottom:14px;' />",
+            "        <div style='display:flex;gap:10px;justify-content:flex-end;'>",
+            "          <button type='button' id='save-name-cancel' style='padding:10px 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:13px;font-weight:600;cursor:pointer;'></button>",
+            "          <button type='button' id='save-name-confirm' style='padding:10px 16px;border-radius:12px;border:none;background:#10b981;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;'></button>",
+            "        </div>",
+            "      </div>",
+            "    `;",
+            "    document.body.appendChild(wrap);",
+            "",
+            "    const input = document.getElementById('save-name-input');",
+            "    const cancelBtn = document.getElementById('save-name-cancel');",
+            "    const confirmBtn = document.getElementById('save-name-confirm');",
+            "",
+            "    function closeModal() {",
+            "      wrap.style.display = 'none';",
+            "      pendingSaveAction = null;",
+            "    }",
+            "",
+            "    cancelBtn.addEventListener('click', closeModal);",
+            "    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) closeModal(); });",
+            "",
+            "    function submitName() {",
+            "      const val = (input.value || '').trim() || getDefaultSheetName();",
+            "      const action = pendingSaveAction;",
+            "      closeModal();",
+            "      try {",
+            "        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');",
+            "        existing.unshift({ name: val, savedAt: new Date().toISOString() });",
+            "        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 50)));",
+            "      } catch (_) {}",
+            "      if (typeof action === 'function') {",
+            "        action(val);",
+            "      }",
+            "    }",
+            "",
+            "    confirmBtn.addEventListener('click', submitName);",
+            "    input.addEventListener('keydown', (ev) => {",
+            "      if (ev.key === 'Enter') {",
+            "        ev.preventDefault();",
+            "        submitName();",
+            "      } else if (ev.key === 'Escape') {",
+            "        closeModal();",
+            "      }",
+            "    });",
+            "  }",
+            "",
+            "  function openSaveNameModal(onConfirm) {",
+            "    ensureModal();",
+            "    const isBn = getLang() === 'bn';",
+            "    const wrap = document.getElementById('save-name-modal-backdrop');",
+            "    const title = document.getElementById('save-name-title');",
+            "    const sub = document.getElementById('save-name-subtitle');",
+            "    const input = document.getElementById('save-name-input');",
+            "    const cancelBtn = document.getElementById('save-name-cancel');",
+            "    const confirmBtn = document.getElementById('save-name-confirm');",
+            "",
+            "    title.textContent = isBn ? 'শিটের নাম লিখুন' : 'Name Your Saved Sheet';",
+            "    sub.textContent = isBn ? 'কোন নামে এটি সেভ করতে চান তা দিন' : 'Enter a name to save this result sheet';",
+            "    cancelBtn.textContent = isBn ? 'বাতিল' : 'Cancel';",
+            "    confirmBtn.textContent = isBn ? 'সেভ করুন' : 'Save';",
+            "    input.value = getDefaultSheetName();",
+            "    pendingSaveAction = onConfirm;",
+            "    wrap.style.display = 'flex';",
+            "    setTimeout(() => { input.focus(); input.select(); }, 40);",
+            "  }",
+            "",
+            "  function isSaveSheetButton(el) {",
+            "    const btn = el?.closest?.('button, [role=\"button\"], a');",
+            "    if (!btn) return false;",
+            "    if (btn.closest('#save-name-modal-backdrop')) return false;",
+            "    const idCls = `${btn.id || ''} ${btn.className || ''}`.toLowerCase();",
+            "    if (/save-sheet|btnsave|save_sheet/.test(idCls)) return true;",
+            "    const txt = (btn.textContent || '').trim().toLowerCase();",
+            "    return /^save(\\s+sheet)?$|^সেভ(\\s+শিট)?$/.test(txt);",
+            "  }",
+            "",
+            "  document.addEventListener('click', (e) => {",
+            "    if (bypassPromptOnce) {",
+            "      bypassPromptOnce = false;",
+            "      return;",
+            "    }",
+            "    const btn = e.target.closest('button, [role=\"button\"], a');",
+            "    if (!isSaveSheetButton(btn)) return;",
+            "    e.preventDefault();",
+            "    e.stopImmediatePropagation();",
+            "    openSaveNameModal((chosenName) => {",
+            "      window.__lastSavedSheetName = chosenName;",
+            "      bypassPromptOnce = true;",
+            "      btn.setAttribute('data-sheet-name', chosenName);",
+            "      btn.click();",
+            "    });",
+            "  }, true);",
+            "})();",
+            "</script>",
+            endMarker
+          ].join("\n");
+
+          const blockRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+          if (blockRegex.test(html)) {
+            html = html.replace(blockRegex, snippet);
+          } else if (/<\/body>/i.test(html)) {
+            html = html.replace(/<\/body>/i, `${snippet}\n</body>`);
+          } else {
+            html += `\n${snippet}`;
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/patch_save_name.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Add custom sheet name modal on Save Sheet click"
+          git push
