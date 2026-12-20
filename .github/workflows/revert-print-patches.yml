@@ -1,0 +1,43 @@
+name: Revert Print Patches
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  revert-print:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove injected print blocks from index.html
+        run: |
+          cat << 'EOF' > /tmp/revert_print.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const blocks = [
+            /<!--\s*FORCE_ENABLE_PRINT_START\s*-->[\s\S]*?<!--\s*FORCE_ENABLE_PRINT_END\s*-->\s*/g,
+            /<!--\s*PRINT_DEFAULT_BROWSER_START\s*-->[\s\S]*?<!--\s*PRINT_DEFAULT_BROWSER_END\s*-->\s*/g,
+            /<!--\s*PRINT_HANDLER_DIRECT_FIX_START\s*-->[\s\S]*?<!--\s*PRINT_HANDLER_DIRECT_FIX_END\s*-->\s*/g
+          ];
+
+          for (const re of blocks) {
+            html = html.replace(re, "");
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/revert_print.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Revert injected print patches from index.html"
+          git push
