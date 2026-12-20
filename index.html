@@ -3147,88 +3147,59 @@ document.getElementById('btn-start')?.addEventListener('click', () => {
 <!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_START -->
 <script>
 (function () {
-  const NAME_MAP_KEY = 'nu_cgpa_custom_sheet_names_v1';
+  const NAME_KEY = 'nu_cgpa_custom_sheet_names_v1';
 
-  function readNameMap() {
-    try { return JSON.parse(localStorage.getItem(NAME_MAP_KEY) || '{}'); } catch (_) { return {}; }
+  function getNameMap() {
+    try { return JSON.parse(localStorage.getItem(NAME_KEY) || '{}'); } catch (_) { return {}; }
   }
 
-  function writeNameMap(map) {
-    try { localStorage.setItem(NAME_MAP_KEY, JSON.stringify(map)); } catch (_) {}
+  function saveNameMap(map) {
+    try { localStorage.setItem(NAME_KEY, JSON.stringify(map)); } catch (_) {}
   }
 
-  function applyCustomNamesToArray(arr) {
-    if (!Array.isArray(arr)) return arr;
-    const map = readNameMap();
-    const latestCustom = window.__lastSavedSheetName || '';
-    let changed = false;
-    const next = arr.map((item, idx) => {
-      if (!item || typeof item !== 'object') return item;
-      const key = item.id ?? item.savedAt ?? item.timestamp ?? item.createdAt ?? '';
-      const mapped = (key && map[String(key)]) || (idx === 0 && latestCustom ? latestCustom : '');
-      if (mapped && item.title !== mapped && item.name !== mapped) {
-        changed = true;
-        return Object.assign({}, item, { title: mapped, name: mapped, customName: mapped });
-      }
-      return item;
-    });
-    return changed ? next : arr;
-  }
-
-  const origSetItem = Storage.prototype.setItem;
+  const rawSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key, value) {
-    let finalValue = value;
-    if (this === localStorage && typeof key === 'string' && /saved|sheet|result/i.test(key) && key !== 'nu_cgpa_saved_sheets_v1' && key !== NAME_MAP_KEY) {
-      try {
-        const parsed = JSON.parse(value);
-        if (Array.isArray(parsed) && parsed.length) {
-          const chosen = window.__lastSavedSheetName || '';
-          const first = parsed[0];
-          if (chosen && first && typeof first === 'object') {
-            const map = readNameMap();
-            const itemKey = first.id ?? first.savedAt ?? first.timestamp ?? first.createdAt ?? 'latest';
-            map[String(itemKey)] = chosen;
-            map['latest'] = chosen;
-            writeNameMap(map);
-            parsed[0] = Object.assign({}, first, { title: chosen, name: chosen, customName: chosen });
-            finalValue = JSON.stringify(parsed);
+    try {
+      if (this === localStorage && key !== NAME_KEY && typeof key === 'string' && /saved|sheet|result/i.test(key)) {
+        const chosen = window.__lastSavedSheetName;
+        if (chosen) {
+          const parsed = JSON.parse(value);
+          if (Array.isArray(parsed) && parsed.length && parsed[0] && typeof parsed[0] === 'object') {
+            const map = getNameMap();
+            const id = parsed[0].id ?? parsed[0].savedAt ?? parsed[0].timestamp ?? 'latest';
+            map[String(id)] = chosen;
+            map.latest = chosen;
+            saveNameMap(map);
+            parsed[0] = Object.assign({}, parsed[0], { title: chosen, name: chosen });
+            value = JSON.stringify(parsed);
           }
         }
-      } catch (_) {}
-    }
-    return origSetItem.call(this, key, finalValue);
+      }
+    } catch (_) {}
+    return rawSetItem.call(this, key, value);
   };
 
-  function refreshSavedModalTitles() {
-    const map = readNameMap();
-    const fallback = window.__lastSavedSheetName || map.latest || '';
-    const modal = Array.from(document.querySelectorAll('div, section')).find((el) => {
-      return /saved result sheets/i.test(el.textContent || '') && el.querySelector('button');
-    });
-    if (!modal) return;
-    const cards = modal.querySelectorAll('div.rounded-xl, div.rounded-2xl, li');
-    cards.forEach((card, idx) => {
-      const heading = card.querySelector('h1, h2, h3, h4, .font-bold, .font-semibold');
-      const nameToUse = (idx === 0 && fallback) ? fallback : '';
-      if (heading && nameToUse && !heading.closest('button')) {
-        heading.textContent = nameToUse;
-      }
-    });
+  function patchVisibleSavedModal() {
+    const map = getNameMap();
+    const latest = window.__lastSavedSheetName || map.latest;
+    if (!latest) return;
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, p, div, span'));
+    const header = headings.find((el) => el.children.length === 0 && /saved result sheets/i.test((el.textContent || '').trim()));
+    if (!header) return;
+    const container = header.closest('.fixed, [role="dialog"], .modal') || header.parentElement?.parentElement;
+    if (!container) return;
+    const firstCardTitle = container.querySelector('h3, h4, .font-bold, .font-semibold');
+    if (firstCardTitle && !firstCardTitle.closest('button') && firstCardTitle !== header) {
+      firstCardTitle.textContent = latest;
+    }
   }
 
-  const observer = new MutationObserver(() => {
-    refreshSavedModalTitles();
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
-
   document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('button, a');
-    if (trigger && /saved\s*sheets/i.test(trigger.textContent || '')) {
-      setTimeout(refreshSavedModalTitles, 60);
-      setTimeout(refreshSavedModalTitles, 250);
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    if (/saved\s*(sheets|seats)/i.test(btn.textContent || '')) {
+      setTimeout(patchVisibleSavedModal, 120);
+      setTimeout(patchVisibleSavedModal, 350);
     }
   }, true);
 })();
