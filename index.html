@@ -2956,5 +2956,70 @@ document.getElementById('btn-start')?.addEventListener('click', () => {
       });
     }
   </script>
+<!-- YEAR_PICKER_DIRECT_FIX_START -->
+<script>
+(function () {
+  const YEARS_FALLBACK = [
+    { id: 1, en: "1st Year", bn: "১ম বর্ষ" },
+    { id: 2, en: "2nd Year", bn: "২য় বর্ষ" },
+    { id: 3, en: "3rd Year", bn: "৩য় বর্ষ" },
+    { id: 4, en: "4th Year", bn: "৪র্থ বর্ষ" }
+  ];
+  function getLang() {
+    if (typeof state !== "undefined" && state && state.lang) return state.lang;
+    return localStorage.getItem("nu_lang") === "bn" ? "bn" : "en";
+  }
+  function getSyllabus() {
+    if (typeof state !== "undefined" && state && state.syllabus) return state.syllabus;
+    return "old";
+  }
+  function openYearModalDirect() {
+    const modal = document.getElementById("modal-year");
+    const list = document.getElementById("year-picker-list");
+    if (!modal || !list) return;
+    const lang = getLang();
+    const baseYears = (typeof YEARS !== "undefined" && Array.isArray(YEARS) && YEARS.length) ? YEARS : YEARS_FALLBACK;
+    const allowed = getSyllabus() === "new" ? baseYears.filter(y => y.id <= 2) : baseYears;
+    const currentYear = (typeof state !== "undefined" && state) ? state.year : null;
+    list.innerHTML = allowed.map(y => {
+      const active = currentYear === y.id;
+      const label = lang === "bn" ? y.bn : y.en;
+      const cls = active
+        ? "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700"
+        : "bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent";
+      return `<button type="button" data-year-direct="${y.id}" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition ${cls}"><span>${label}</span></button>`;
+    }).join("");
+    list.querySelectorAll("[data-year-direct]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = parseInt(btn.dataset.yearDirect, 10);
+        if (typeof state !== "undefined" && state) state.year = id;
+        const yr = baseYears.find(y => y.id === id);
+        const target = document.getElementById("trigger-year-content");
+        if (target && yr) {
+          target.textContent = lang === "bn" ? yr.bn : yr.en;
+          target.classList.remove("text-slate-500", "dark:text-slate-400");
+          target.classList.add("text-slate-800", "dark:text-slate-100");
+        }
+        modal.classList.remove("open");
+      });
+    });
+    modal.classList.add("open");
+  }
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("#trigger-year");
+    if (trigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      openYearModalDirect();
+      return;
+    }
+    const closeBtn = e.target.closest('[data-close="modal-year"]');
+    if (closeBtn) {
+      document.getElementById("modal-year")?.classList.remove("open");
+    }
+  }, true);
+})();
+</script>
+<!-- YEAR_PICKER_DIRECT_FIX_END -->
 </body>
 </html>
