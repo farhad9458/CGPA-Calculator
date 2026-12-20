@@ -1,0 +1,47 @@
+name: Set Next Button Label
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-next-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update btn-start label in index.html
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = "index.html";
+          let html = fs.readFileSync(path, "utf8");
+
+          html = html.replace(
+            /(<button[^>]*id="btn-start"[^>]*class="[^"]*)("[^>]*>\s*)Next:\s*Select Grades(\s*<\/button>)/,
+            "$1 tracking-wide$2Next$3"
+          );
+
+          html = html.replace(
+            /start:\s*"Next:\s*Select Grades"/g,
+            "start: \"Next\""
+          );
+
+          html = html.replace(
+            /start:\s*"পরবর্তী:\s*গ্রেড নির্বাচন করুন"/g,
+            "start: \"পরবর্তী\""
+          );
+
+          fs.writeFileSync(path, html, "utf8");
+          '
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Update btn-start label to Next"
+          git push
