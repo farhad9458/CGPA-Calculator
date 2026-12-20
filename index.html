@@ -3021,5 +3021,53 @@ document.getElementById('btn-start')?.addEventListener('click', () => {
 })();
 </script>
 <!-- YEAR_PICKER_DIRECT_FIX_END -->
+<!-- PRINT_DEFAULT_BROWSER_START -->
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("print") === "1") {
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        try { window.print(); } catch (_) {}
+      }, 500);
+    }, { once: true });
+  }
+
+  function buildPrintUrl() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("print", "1");
+    return url.toString();
+  }
+
+  function openInDefaultBrowser(targetUrl) {
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if (isAndroid && isStandalone) {
+      const clean = targetUrl.replace(/^https?:\/\//i, "");
+      const scheme = /^https:/i.test(targetUrl) ? "https" : "http";
+      const intentUrl = `intent://${clean}#Intent;scheme=${scheme};action=android.intent.action.VIEW;end`;
+      window.location.href = intentUrl;
+      return;
+    }
+
+    const win = window.open(targetUrl, "_blank", "noopener,noreferrer");
+    if (!win) {
+      window.location.href = targetUrl;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#btn-print, [data-action=\"print\"], [onclick*=\"print\"]");
+    if (!btn) return;
+    if (new URLSearchParams(window.location.search).get("print") === "1") return;
+    e.preventDefault();
+    e.stopPropagation();
+    openInDefaultBrowser(buildPrintUrl());
+  }, true);
+})();
+</script>
+<!-- PRINT_DEFAULT_BROWSER_END -->
 </body>
 </html>
