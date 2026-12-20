@@ -3243,5 +3243,172 @@ document.getElementById('btn-start')?.addEventListener('click', () => {
 })();
 </script>
 <!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_END -->
+<!-- DEPT_MODAL_ONLY_UI_START -->
+<style id="nu-dept-modal-only-style">
+  .nu-dept-modal-shell {
+    border-radius: 24px !important;
+    background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+    overflow: hidden !important;
+  }
+  .nu-dept-search-wrap {
+    padding: 0 18px 12px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .nu-dept-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.75);
+    color: #f8fafc;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .nu-dept-search-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+  }
+  .nu-dept-list-shell {
+    padding: 10px 14px 16px 14px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  }
+  .nu-dept-list-shell::-webkit-scrollbar {
+    width: 6px;
+  }
+  .nu-dept-list-shell::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+  }
+  .nu-dept-row-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+    padding: 13px 16px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    background: rgba(30, 41, 59, 0.46) !important;
+    color: #f1f5f9 !important;
+    font-size: 14.5px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
+  }
+  .nu-dept-row-card:hover {
+    background: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    transform: translateX(2px) !important;
+  }
+  .nu-dept-row-card:active {
+    transform: scale(0.99) !important;
+  }
+  .nu-dept-row-arrow {
+    color: #64748b;
+    font-size: 15px;
+    flex-shrink: 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .nu-dept-row-card:hover .nu-dept-row-arrow {
+    color: #93c5fd;
+    transform: translateX(2px);
+  }
+</style>
+<script>
+(function () {
+  function findDeptModal() {
+    const candidates = Array.from(document.querySelectorAll('div, section, dialog'));
+    return candidates.find((el) => {
+      if (el === document.body || el === document.documentElement) return false;
+      const txt = el.textContent || '';
+      if (!/Select Department/i.test(txt)) return false;
+      const hasDeptNames = /Accounting/i.test(txt) && /Chemistry/i.test(txt) && /History/i.test(txt);
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      return hasDeptNames && rect && rect.width > 220 && rect.width < 720 && rect.height > 260;
+    });
+  }
+
+  function polishDeptModalOnce() {
+    const modal = findDeptModal();
+    if (!modal) return;
+    modal.classList.add('nu-dept-modal-shell');
+
+    const headerEl = Array.from(modal.querySelectorAll('div, header')).find((el) => {
+      const t = (el.textContent || '').trim();
+      return /^Select Department\s*[×x✕]?$/i.test(t) || (/Select Department/i.test(t) && el.querySelector('button') && el.children.length <= 3);
+    });
+
+    const scrollContainer = Array.from(modal.querySelectorAll('div, ul')).find((el) => {
+      const s = getComputedStyle(el);
+      const hasScroll = /(auto|scroll)/.test(s.overflowY) || el.scrollHeight > el.clientHeight + 20;
+      return hasScroll && /Accounting/i.test(el.textContent || '') && el.querySelectorAll('button, [role="option"], li, div').length >= 6;
+    });
+
+    if (scrollContainer) {
+      scrollContainer.classList.add('nu-dept-list-shell');
+    }
+
+    if (headerEl && scrollContainer && !modal.querySelector('.nu-dept-search-wrap')) {
+      const searchWrap = document.createElement('div');
+      searchWrap.className = 'nu-dept-search-wrap';
+      const input = document.createElement('input');
+      input.type = 'search';
+      input.className = 'nu-dept-search-input';
+      input.placeholder = 'Search department...';
+      input.autocomplete = 'off';
+      searchWrap.appendChild(input);
+      scrollContainer.parentNode.insertBefore(searchWrap, scrollContainer);
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        const rows = modal.querySelectorAll('.nu-dept-row-card');
+        rows.forEach((row) => {
+          const label = (row.dataset.deptLabel || row.textContent || '').toLowerCase();
+          row.style.display = !q || label.includes(q) ? '' : 'none';
+        });
+      });
+    }
+
+    const listScope = scrollContainer || modal;
+    const items = Array.from(listScope.querySelectorAll('button, [role="option"], li')).filter((el) => {
+      if (el.closest('.nu-dept-search-wrap')) return false;
+      const t = (el.textContent || '').replace(/[›→×✕]/g, '').trim();
+      if (!t || t.length > 80 || /^select department$/i.test(t) || /^[×x✕]$/.test(t)) return false;
+      return true;
+    });
+
+    items.forEach((item) => {
+      if (!item.dataset.deptLabel) {
+        item.dataset.deptLabel = (item.textContent || '').trim();
+      }
+      item.classList.add('nu-dept-row-card');
+      if (!item.querySelector('.nu-dept-row-arrow')) {
+        const arrow = document.createElement('span');
+        arrow.className = 'nu-dept-row-arrow';
+        arrow.textContent = '›';
+        item.appendChild(arrow);
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('button, [role="button"], div, span');
+    if (!target) return;
+    const txt = (target.textContent || '').trim();
+    if (/department/i.test(txt) && txt.length < 70) {
+      setTimeout(polishDeptModalOnce, 50);
+      setTimeout(polishDeptModalOnce, 180);
+      setTimeout(polishDeptModalOnce, 400);
+    }
+  }, true);
+})();
+</script>
+<!-- DEPT_MODAL_ONLY_UI_END -->
 </body>
 </html>
