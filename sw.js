@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nu-cgpa-cache-v2';
+const CACHE_NAME = 'nu-cgpa-cache-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
