@@ -1,0 +1,138 @@
+name: Patch Saved Sheets Display Name
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-saved-display:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync custom sheet name with app saved sheets storage and modal
+        run: |
+          cat << 'EOF' > /tmp/patch_saved_display.js
+          const fs = require("fs");
+          const filePath = "index.html";
+          let html = fs.readFileSync(filePath, "utf8");
+
+          const startMarker = "<!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_START -->";
+          const endMarker = "<!-- SAVED_SHEETS_CUSTOM_NAME_SYNC_END -->";
+
+          const snippet = [
+            startMarker,
+            "<script>",
+            "(function () {",
+            "  const NAME_MAP_KEY = 'nu_cgpa_custom_sheet_names_v1';",
+            "",
+            "  function readNameMap() {",
+            "    try { return JSON.parse(localStorage.getItem(NAME_MAP_KEY) || '{}'); } catch (_) { return {}; }",
+            "  }",
+            "",
+            "  function writeNameMap(map) {",
+            "    try { localStorage.setItem(NAME_MAP_KEY, JSON.stringify(map)); } catch (_) {}",
+            "  }",
+            "",
+            "  function applyCustomNamesToArray(arr) {",
+            "    if (!Array.isArray(arr)) return arr;",
+            "    const map = readNameMap();",
+            "    const latestCustom = window.__lastSavedSheetName || '';",
+            "    let changed = false;",
+            "    const next = arr.map((item, idx) => {",
+            "      if (!item || typeof item !== 'object') return item;",
+            "      const key = item.id ?? item.savedAt ?? item.timestamp ?? item.createdAt ?? '';",
+            "      const mapped = (key && map[String(key)]) || (idx === 0 && latestCustom ? latestCustom : '');",
+            "      if (mapped && item.title !== mapped && item.name !== mapped) {",
+            "        changed = true;",
+            "        return Object.assign({}, item, { title: mapped, name: mapped, customName: mapped });",
+            "      }",
+            "      return item;",
+            "    });",
+            "    return changed ? next : arr;",
+            "  }",
+            "",
+            "  const origSetItem = Storage.prototype.setItem;",
+            "  Storage.prototype.setItem = function (key, value) {",
+            "    let finalValue = value;",
+            "    if (this === localStorage && typeof key === 'string' && /saved|sheet|result/i.test(key) && key !== 'nu_cgpa_saved_sheets_v1' && key !== NAME_MAP_KEY) {",
+            "      try {",
+            "        const parsed = JSON.parse(value);",
+            "        if (Array.isArray(parsed) && parsed.length) {",
+            "          const chosen = window.__lastSavedSheetName || '';",
+            "          const first = parsed[0];",
+            "          if (chosen && first && typeof first === 'object') {",
+            "            const map = readNameMap();",
+            "            const itemKey = first.id ?? first.savedAt ?? first.timestamp ?? first.createdAt ?? 'latest';",
+            "            map[String(itemKey)] = chosen;",
+            "            map['latest'] = chosen;",
+            "            writeNameMap(map);",
+            "            parsed[0] = Object.assign({}, first, { title: chosen, name: chosen, customName: chosen });",
+            "            finalValue = JSON.stringify(parsed);",
+            "          }",
+            "        }",
+            "      } catch (_) {}",
+            "    }",
+            "    return origSetItem.call(this, key, finalValue);",
+            "  };",
+            "",
+            "  function refreshSavedModalTitles() {",
+            "    const map = readNameMap();",
+            "    const fallback = window.__lastSavedSheetName || map.latest || '';",
+            "    const modal = Array.from(document.querySelectorAll('div, section')).find((el) => {",
+            "      return /saved result sheets/i.test(el.textContent || '') && el.querySelector('button');",
+            "    });",
+            "    if (!modal) return;",
+            "    const cards = modal.querySelectorAll('div.rounded-xl, div.rounded-2xl, li');",
+            "    cards.forEach((card, idx) => {",
+            "      const heading = card.querySelector('h1, h2, h3, h4, .font-bold, .font-semibold');",
+            "      const nameToUse = (idx === 0 && fallback) ? fallback : '';",
+            "      if (heading && nameToUse && !heading.closest('button')) {",
+            "        heading.textContent = nameToUse;",
+            "      }",
+            "    });",
+            "  }",
+            "",
+            "  const observer = new MutationObserver(() => {",
+            "    refreshSavedModalTitles();",
+            "  });",
+            "",
+            "  document.addEventListener('DOMContentLoaded', () => {",
+            "    observer.observe(document.body, { childList: true, subtree: true });",
+            "  });",
+            "",
+            "  document.addEventListener('click', (e) => {",
+            "    const trigger = e.target.closest('button, a');",
+            "    if (trigger && /saved\\s*sheets/i.test(trigger.textContent || '')) {",
+            "      setTimeout(refreshSavedModalTitles, 60);",
+            "      setTimeout(refreshSavedModalTitles, 250);",
+            "    }",
+            "  }, true);",
+            "})();",
+            "</script>",
+            endMarker
+          ].join("\n");
+
+          const blockRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+          if (blockRegex.test(html)) {
+            html = html.replace(blockRegex, snippet);
+          } else if (/<\/body>/i.test(html)) {
+            html = html.replace(/<\/body>/i, `${snippet}\n</body>`);
+          } else {
+            html += `\n${snippet}`;
+          }
+
+          fs.writeFileSync(filePath, html, "utf8");
+          EOF
+          node /tmp/patch_saved_display.js
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "Sync custom saved sheet name with Saved Result Sheets modal"
+          git push
